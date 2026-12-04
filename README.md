@@ -10,6 +10,8 @@ sekkumine (EPS/ESP, RCTB) ja diagnostika.
 
 ## Kasutamine
 
+**Ava simulaator brauseris:** https://raw.githack.com/karmokask-pixel/bsd-rcta-simulaator/main/index.html
+
 **Interaktiivne simulaator:** ava `index.html` brauseris (internetti pole vaja).
 Vali stsenaarium TC01–TC20 või vaba sõit (nooleklahvid, Q/E suunatuli, parklas ↓ tagurdus).
 Lehe lõpus olev katsepink käivitab kõik katsed tarkvaraversioonidega v1 ja v2.
@@ -35,4 +37,4 @@ Pärast `sim/sim-core.js` või `sim/page.html` muutmist käivita `python3 build.
 | `sim/experiments.js` | lisakatsed (CVW, varjestus, tuvastustõenäosus) |
 | `sim/plots.py` | graafikud |
 | `tulemused/` | aruandes kasutatud katsetulemused |
-| `aruanne/` | grupitöö aruanne (PDF) ja LaTeX-lähtekood (`latexmk -xelatex aruanne.tex`) |
+| `aruanne/` | grupitöö aruanne TTK kirjalike tööde juhendi järgi (`Grupitoo_aruanne_BSD_RCTA_TTK.pdf`, `aruanne_ttk.tex`) ja kahe veeruga versioon; kompileerimine `latexmk -xelatex` |

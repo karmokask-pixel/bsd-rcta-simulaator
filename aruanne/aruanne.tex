@@ -121,6 +121,8 @@ Aruanne käsitleb nelja teemat, mille kursus grupitööle ette andis:
 Grupiliikmete tehnilistes kirjeldustes on täpsemalt käsitletud nõudeid ja seadusandlust~\cite{mandar2026} ning süsteemi riist- ja tarkvara~\cite{kask2026}. Aruanne kasutab neid alusena ja täiendab neid.
 Peatükkides~8--10 kirjeldatakse, mida plaaniti katsetada, kuidas katsed tehti ja mis tulemused saadi. Peatükis~12 kirjutab iga grupiliige, mis läks hästi ja mida ta õppis.
 
+Töö koostamisel kasutati tehisintellekti mudelit Claude~\cite{claude} simulatsiooni koodi, jooniste ja aruande teksti koostamisel ning keeleliseks toimetamiseks. Tehisintellekt ei ole usaldusväärne allikas, mistõttu toetuvad töö väited viidatud allikatele ja autorite tehtud katsetele; tulemuste õigsuse eest vastutavad autorid.
+
 Töö piiritlus: käsitletakse sõiduautot (kategooria M1) kahe tagumise nurgaradariga. Ultraheli-parkimisandurid, kaamerapõhine pimenurga vaade ja veokite (N2/N3) jalgratturi-pimenurgasüsteem jäävad välja, kuid nende regulatsioon on nõuete peatükis võrdluseks nimetatud.
 
 \begin{table}[h]
@@ -478,7 +480,7 @@ Simulatsioon koosneb samast ahelast kui päris süsteem (sele~\ref{fig:act}): an
 Sama mudel töötab kahes keskkonnas:
 \begin{itemize}
 \item \textbf{Interaktiivne simulaator} (sele~\ref{fig:ui}): ülaltvaade radarite vaateväljade, tsoonide, tuvastuste ja jälgedega, HMI-paneel ja olekumasin.
-Kasutaja saab valida stsenaariumi, lülitada süsteemi osi välja, tekitada rikkeid ning sõita ise klaviatuuriga. Simulaator on kasutusel ka esitlusel.
+Kasutaja saab valida stsenaariumi, lülitada süsteemi osi välja, tekitada rikkeid ning sõita ise klaviatuuriga. Simulaator on kasutusel ka esitlusel ja avaneb lingilt \url{https://raw.githack.com/karmokask-pixel/bsd-rcta-simulaator/main/index.html}.
 \item \textbf{Katsepink} (Node.js) käivitab iga katse $N=100$ korda. Igal kordusel on erinev juhuslik mõõtemüra, sihtmärgi kiiruse hajuvus $\pm2$~km/h ja algasukoha hajuvus $\pm0{,}5$~m.
 Tulemuseks on läbimise määr, kokkupõrgete osakaal, hoiatuse viide, TTC hoiatuse hetkel ja vähim vahekaugus.
 \end{itemize}
@@ -630,6 +632,7 @@ Edaspidi teeksin katsestsenaariumid valmis enne loogika kirjutamist ning kasutak
 \setlength{\itemsep}{1pt}
 \bibitem{mandar2026} K-R. Mändar, „Pimenurga ja ristuva liikluse hoiatus- ja sekkumissüsteemide nõuded: seadusandlus ja standardid,“ tehniline kirjeldus, Tallinna Tehnikakõrgkool, TAT439, 2026.
 \bibitem{kask2026} K. Kask, „Pimenurga ja ristuva liikluse hoiatus- ja sekkumissüsteem: riist- ja tarkvara,“ tehniline kirjeldus, Tallinna Tehnikakõrgkool, TAT439, 2026.
+\bibitem{claude} Claude, „Anthropic (suur keelemudel),“ 2026. [Võrgumaterjal]. Available: \url{https://claude.ai}. [Kasutatud 04.12.2026].
 \bibitem{gsr2} Euroopa Parlament ja Nõukogu, \textit{Määrus (EL) 2019/2144 mootorsõidukite … tüübikinnitusnõuete kohta seoses nende üldise ohutusega}, konsolideeritud tekst 07.01.2026. aadress: \url{https://eur-lex.europa.eu/eli/reg/2019/2144/2026-01-07} (vaadatud 04.12.2026).
 \bibitem{r158} UN/ECE, \textit{UN Regulation No 158 -- Devices for reversing motion and motor vehicles with regard to the driver's awareness of vulnerable road users behind vehicles} [2021/828]. aadress: \url{https://eur-lex.europa.eu/eli/reg/2021/828/oj/eng} (vaadatud 04.12.2026).
 \bibitem{r151} UN/ECE, \textit{UN Regulation No 151 -- Blind Spot Information System for the Detection of Bicycles} [2020/1596]. aadress: \url{https://eur-lex.europa.eu/eli/reg/2020/1596/oj/eng} (vaadatud 04.12.2026).
@@ -676,7 +679,7 @@ Edaspidi teeksin katsestsenaariumid valmis enne loogika kirjutamist ning kasutak
 \section*{Lisa A. Simulatsiooni lähtekood ja käivitamine}
 \addcontentsline{toc}{section}{Lisa A. Simulatsiooni lähtekood ja käivitamine}
 \small
-Lähtekood: \url{https://github.com/karmokask-pixel/bsd-rcta-simulaator}. Interaktiivne simulaator on üks HTML-fail (\tc{index.html}), mis töötab igas brauseris ilma installimiseta ja internetiühenduseta.
+Simulaator avaneb brauseris lingilt \url{https://raw.githack.com/karmokask-pixel/bsd-rcta-simulaator/main/index.html}. Lähtekood: \url{https://github.com/karmokask-pixel/bsd-rcta-simulaator}. Interaktiivne simulaator on üks HTML-fail (\tc{index.html}), mis töötab igas brauseris ilma installimiseta ja internetiühenduseta.
 
 \begin{tabularx}{\textwidth}{@{}lY@{}}
 \toprule
