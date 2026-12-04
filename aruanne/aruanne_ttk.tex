@@ -7,7 +7,8 @@
 \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{DejaVu Sans Mono}[Scale=0.95]}
 \usepackage{amsmath}
 \usepackage[a4paper,margin=2.5cm,footskip=1.2cm]{geometry}
-\usepackage{graphicx,xcolor,tikz,booktabs,tabularx,array,enumitem,caption,fancyhdr,titlesec,listings,etoolbox,float}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz,booktabs,tabularx,array,enumitem,caption,fancyhdr,titlesec,listings,etoolbox,float}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
@@ -78,20 +79,18 @@
 \centering
 \vspace*{-1.2cm}
 \includegraphics[width=7.26cm,height=2.01cm,keepaspectratio]{ttk_logo.pdf}\par
-\vspace{2.5cm}
-{\fontsize{12}{18}\selectfont Romario Voksepp, Karl-Reedik Mändar, Karmo Kask\par}
-\vspace{3cm}
+\vspace{4.2cm}
+{\bfseries Romario Voksepp, Karl-Reedik Mändar, Karmo Kask\par}
+\vspace{1.2cm}
 {\fontsize{14}{21}\selectfont\bfseries PIMENURGA JÄLGIMINE JA RISTUVA LIIKLUSE\\ HOIATUS- JA SEKKUMISSÜSTEEM\par}
 \vspace{1.2cm}
-{\fontsize{12}{18}\selectfont AINETÖÖ (GRUPITÖÖ)\par}
-\vspace{0.6cm}
-{Õppeaines: AUTO INTEGREERITUD SÜSTEEMID (TAT439)\par}
-\vspace{0.4cm}
-{Tehnikainstituut\par}
-{Õpperühm: KAE2024\par}
+GRUPITÖÖ\par
+Õppeaines: AUTO INTEGREERITUD SÜSTEEMID (TAT439)\par
+\vspace{1.2cm}
+Tehnikainstituut\par
+Õpperühm: KAE2024\par
+Juhendaja: Henri Vennikas\par
 \vfill
-\begin{flushright}Juhendaja: Henri Vennikas\end{flushright}
-\vspace{2cm}
 Tallinn 2026
 \end{titlepage}
 \setcounter{page}{2}
@@ -148,17 +147,18 @@ Töö piiritlus: käsitletakse sõiduautot (kategooria M1) kahe tagumise nurgara
 \begin{table}[H]
 \caption{Tööjaotus}\label{tab:roles}
 \small
-\begin{tabularx}{\textwidth}{@{}lY@{}}
-\toprule
-Liige & Vastutusala \\ \midrule
-R. Voksepp & süsteemi topoloogia ja andmeside (ptk~6), SysML-diagrammid (ptk~4), esitluse ülesehitus \\
-K-R. Mändar & nõuded, seadusandlus ja standardid~\cite{mandar2026} (ptk~2), katsete vastuvõtukriteeriumid UN R79, R151 ja NHTSA järgi \\
-K. Kask & riist- ja tarkvara ning kiibi võimekus~\cite{kask2026} (ptk~3, 7), matemaatiline mudel (ptk~5), simulaator ja katsepink, katsetused ja aruande koostamine \\ \bottomrule
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\rowcolor{gray!18}\textbf{Liige} & \textbf{Vastutusala} \\ \hline
+
+R. Voksepp & süsteemi topoloogia ja andmeside (ptk~6), SysML-diagrammid (ptk~4), esitluse ülesehitus \\ \hline
+K-R. Mändar & nõuded, seadusandlus ja standardid~\cite{mandar2026} (ptk~2), katsete vastuvõtukriteeriumid UN R79, R151 ja NHTSA järgi \\ \hline
+K. Kask & riist- ja tarkvara ning kiibi võimekus~\cite{kask2026} (ptk~3, 7), matemaatiline mudel (ptk~5), simulaator ja katsepink, katsetused ja aruande koostamine \\ \hline
 \end{tabularx}
 \end{table}
 
 % ================================================================= 2
-\section{Nõuded}
+\section{NÕUDED}
 Nõuete analüüs põhineb grupi tehnilisel kirjeldusel~\cite{mandar2026}. Selles on iga funktsiooni puhul eristatud kolm tasandit:
 (1) kas funktsiooni paigaldamine on kohustuslik, (2) millised tüübikinnitusnõuded kehtivad, kui tootja on funktsiooni paigaldanud, ja
 (3) milliste standarditud katsetega hinnatakse funktsiooni toimivust. Funktsioonid on pimenurga tuvastus (BSD), pimenurga kokkupõrke vältimise abi (BCA),
@@ -199,14 +199,15 @@ Tarkvara uuendamise ja küberturvalisuse tüübikinnituse nõuded on UN reeglite
 \begin{table}[H]
 \caption{Nõuete kolm tasandit sõiduauto funktsioonide kaupa (\cite{mandar2026} põhjal)}\label{tab:reg}
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{22mm}YYY@{}}
-\toprule
-Funktsioon (meie süsteemis) & Paigaldamise kohustus & Tüübikinnitus, kui funktsioon on paigaldatud & Toimivuse hindamine \\ \midrule
-BSD (BSD, CVW) & ei; raskesõidukitel R151~\cite{gsr2,r151} & eraldi UNECE nõuet ei ole; R151 ei kohaldu M1-le & ISO 17387~\cite{iso17387}; NHTSA BSW~\cite{nhtsa2024}; C-NCAP~\cite{kong2026} \\
-BCA (rooli sekkumine) & ei & roolimisega sekkumisel R79 ESF, sh katse kõrvalreal liikuva sõidukiga~\cite{r79}; ainult pidurdava sekkumise kohta eraldi nõuet ei ole & R79 lisa 8 katsed~\cite{r79}; NHTSA BSI~\cite{nhtsa2024} \\
-RCTA & ei; kohustuslik on ainult tagurdamisel tuvastamine R158 järgi~\cite{gsr2,r158} & eraldi UNECE nõuet ei ole & ISO 22840~\cite{iso22840}; ISO/DIS 25355 (kavand)~\cite{iso25355} \\
-RCCA (RCTB) & ei & eraldi UNECE nõuet ei ole & Euro NCAP~\cite{ncapVRU}; NHTSA katsemenetlus (uurimisjärgus)~\cite{sun2024} \\
-Kõik & -- & raadio: 2014/53/EL, EN 302 264~\cite{red,etsi302264}; küberturve UN R155/156~\cite{r155,r156}; Eesti: MKM määrus nr 42~\cite{mkm42} & ISO 26262, ISO 21448~\cite{iso26262,iso21448} \\ \bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{22mm}|Y|Y|Y|}
+\hline
+\rowcolor{gray!18}\textbf{Funktsioon (meie süsteemis)} & \textbf{Paigaldamise kohustus} & \textbf{Tüübikinnitus, kui funktsioon on paigaldatud} & \textbf{Toimivuse hindamine} \\ \hline
+
+BSD (BSD, CVW) & ei; raskesõidukitel R151~\cite{gsr2,r151} & eraldi UNECE nõuet ei ole; R151 ei kohaldu M1-le & ISO 17387~\cite{iso17387}; NHTSA BSW~\cite{nhtsa2024}; C-NCAP~\cite{kong2026} \\ \hline
+BCA (rooli sekkumine) & ei & roolimisega sekkumisel R79 ESF, sh katse kõrvalreal liikuva sõidukiga~\cite{r79}; ainult pidurdava sekkumise kohta eraldi nõuet ei ole & R79 lisa 8 katsed~\cite{r79}; NHTSA BSI~\cite{nhtsa2024} \\ \hline
+RCTA & ei; kohustuslik on ainult tagurdamisel tuvastamine R158 järgi~\cite{gsr2,r158} & eraldi UNECE nõuet ei ole & ISO 22840~\cite{iso22840}; ISO/DIS 25355 (kavand)~\cite{iso25355} \\ \hline
+RCCA (RCTB) & ei & eraldi UNECE nõuet ei ole & Euro NCAP~\cite{ncapVRU}; NHTSA katsemenetlus (uurimisjärgus)~\cite{sun2024} \\ \hline
+Kõik & -- & raadio: 2014/53/EL, EN 302 264~\cite{red,etsi302264}; küberturve UN R155/156~\cite{r155,r156}; Eesti: MKM määrus nr 42~\cite{mkm42} & ISO 26262, ISO 21448~\cite{iso26262,iso21448} \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -233,23 +234,24 @@ Kus allikas ei anna arvväärtust, on väärtus grupi valik (tähis „G“), mi
 \begin{table}[H]
 \caption{Süsteeminõuded (N), allikad ja kontrollimine}\label{tab:req}
 \small
-\begin{tabularx}{\textwidth}{@{}lY>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{24mm}@{}}
-\toprule
-ID & Nõue & Allikas & Kontroll \\ \midrule
-N-01 & Juht saab süsteemi välja lülitada; olek ja rike kuvatakse juhile. & UN R79~\cite{r79}, G & simulaator (interaktiivne) \\
-N-02 & BSD on aktiivne edasikäigul kiirusel $v \ge 12$~km/h (väljalülitus $v<10$~km/h). & G, \cite{volvo} & TC07 \\
-N-03 & Pimenurga tsoon: külgsuunas 0,5--3,0~m sõiduki küljest, pikisuunas 3,0~m tagumisest kaitserauast kuni juhi silmade tasandini. Tase L1 (peegli LED) hiljemalt 300~ms pärast sihtmärgi tsooni sisenemist. & ISO 17387~\cite{iso17387}, G & TC01, TC03, TC10 \\
-N-04 & Kui suunatuli või külgliikumine ($v_y>0{,}3$~m/s) näitab rajavahetust ohtlikule poolele, tõuseb hoiatus tasemele L2 (vilkuv LED + heli) $\le 200$~ms jooksul. & ISO 17387~\cite{iso17387}, G & TC02 \\
-N-05 & Läheneva sõiduki hoiatus, kui aeg tsoonini $\le 3{,}5$~s ja sõiduk on kuni 70~m kaugusel. & ISO 17387~\cite{iso17387}, G & TC04 \\
-N-06 & Hoiatust ei anta ülejärgmises reas olevale, möödasõidetavale, eemalduvale ega paigalolevale objektile. & ISO 17387~\cite{iso17387} & TC05, TC06, TC15 \\
-N-07 & Sekkumine (EPS-moment või ühepoolne pidurdus) kiirusel 60--140~km/h ohtliku rajavahetuse korral, suunatulega või ilma. Hoiatus hiljemalt sekkumise alguses, sõiduk ei lahku algselt sõidurajalt, juht saab üle juhtida ($\le$ 50 N). & UN R79 ESF~\cite{r79}, NHTSA BSI~\cite{nhtsa2024} & TC08, TC19 (TC09 võrdlus) \\
-N-08 & RCTA tagurduskäigul $v\le10$~km/h: hoiatus, kui objekti külgkiirus on $\ge1$~m/s ja ristumisaeg $t_c\le3{,}0$~s (v2: 3,5~s), ulatus 30~m. & ISO 22840, ISO/DIS 25355~\cite{iso22840,iso25355}, G & TC11, TC14 \\
-N-09 & RCTB: automaatpidurdus aeglustusega 6~m/s$^2$ enne kokkupõrget, sõiduk hoitakse paigal, kuni tagurdusrada on vaba. & Euro NCAP~\cite{ncapVRU}, G & TC12, TC13 \\
-N-10 & Diagnostika: anduri blokeering tuvastatakse $\le1{,}5$~s, andmeside ajalõpp on 0,3~s. Rikke korral funktsioon välja ja juhile teade. & ISO 26262~\cite{iso26262}, \cite{merc2014} & TC16, TC17 \\
-N-11 & Sekkuv funktsioon vastab vähemalt ASIL B nõuetele; tarkvara terviklus kontrollitakse käivitusel (turvaline käivitus). & ISO 26262, UN R155~\cite{iso26262,r155} & analüüs (ptk~7) \\
-N-12 & Radar töötab sagedusalas 76--81~GHz ja vastab EN~302~264 nõuetele. & \cite{red,etsi302264} & komponendi valik \\
-N-13 & Pimenurga hoiatus ei katke, kuni sihtmärk on tsoonis, ega sõltu suunatulest (suunatuli ainult tõstab taset). & R151 põhimõte~\cite{r151}, \cite{kong2026,konig2024} & TC18, TC01 \\
-N-14 & Kõrvalrea taga olev sõiduk (ülejärgmine rida) ei käivita sekkumist. & NHTSA BSI~\cite{nhtsa2024} & TC20 \\ \bottomrule
+\begin{tabularx}{\textwidth}{|l|Y|>{\raggedright\arraybackslash}p{32mm}|>{\raggedright\arraybackslash}p{24mm}|}
+\hline
+\rowcolor{gray!18}\textbf{ID} & \textbf{Nõue} & \textbf{Allikas} & \textbf{Kontroll} \\ \hline
+
+N-01 & Juht saab süsteemi välja lülitada; olek ja rike kuvatakse juhile. & UN R79~\cite{r79}, G & simulaator (interaktiivne) \\ \hline
+N-02 & BSD on aktiivne edasikäigul kiirusel $v \ge 12$~km/h (väljalülitus $v<10$~km/h). & G, \cite{volvo} & TC07 \\ \hline
+N-03 & Pimenurga tsoon: külgsuunas 0,5--3,0~m sõiduki küljest, pikisuunas 3,0~m tagumisest kaitserauast kuni juhi silmade tasandini. Tase L1 (peegli LED) hiljemalt 300~ms pärast sihtmärgi tsooni sisenemist. & ISO 17387~\cite{iso17387}, G & TC01, TC03, TC10 \\ \hline
+N-04 & Kui suunatuli või külgliikumine ($v_y>0{,}3$~m/s) näitab rajavahetust ohtlikule poolele, tõuseb hoiatus tasemele L2 (vilkuv LED + heli) $\le 200$~ms jooksul. & ISO 17387~\cite{iso17387}, G & TC02 \\ \hline
+N-05 & Läheneva sõiduki hoiatus, kui aeg tsoonini $\le 3{,}5$~s ja sõiduk on kuni 70~m kaugusel. & ISO 17387~\cite{iso17387}, G & TC04 \\ \hline
+N-06 & Hoiatust ei anta ülejärgmises reas olevale, möödasõidetavale, eemalduvale ega paigalolevale objektile. & ISO 17387~\cite{iso17387} & TC05, TC06, TC15 \\ \hline
+N-07 & Sekkumine (EPS-moment või ühepoolne pidurdus) kiirusel 60--140~km/h ohtliku rajavahetuse korral, suunatulega või ilma. Hoiatus hiljemalt sekkumise alguses, sõiduk ei lahku algselt sõidurajalt, juht saab üle juhtida ($\le$ 50 N). & UN R79 ESF~\cite{r79}, NHTSA BSI~\cite{nhtsa2024} & TC08, TC19 (TC09 võrdlus) \\ \hline
+N-08 & RCTA tagurduskäigul $v\le10$~km/h: hoiatus, kui objekti külgkiirus on $\ge1$~m/s ja ristumisaeg $t_c\le3{,}0$~s (v2: 3,5~s), ulatus 30~m. & ISO 22840, ISO/DIS 25355~\cite{iso22840,iso25355}, G & TC11, TC14 \\ \hline
+N-09 & RCTB: automaatpidurdus aeglustusega 6~m/s$^2$ enne kokkupõrget, sõiduk hoitakse paigal, kuni tagurdusrada on vaba. & Euro NCAP~\cite{ncapVRU}, G & TC12, TC13 \\ \hline
+N-10 & Diagnostika: anduri blokeering tuvastatakse $\le1{,}5$~s, andmeside ajalõpp on 0,3~s. Rikke korral funktsioon välja ja juhile teade. & ISO 26262~\cite{iso26262}, \cite{merc2014} & TC16, TC17 \\ \hline
+N-11 & Sekkuv funktsioon vastab vähemalt ASIL B nõuetele; tarkvara terviklus kontrollitakse käivitusel (turvaline käivitus). & ISO 26262, UN R155~\cite{iso26262,r155} & analüüs (ptk~7) \\ \hline
+N-12 & Radar töötab sagedusalas 76--81~GHz ja vastab EN~302~264 nõuetele. & \cite{red,etsi302264} & komponendi valik \\ \hline
+N-13 & Pimenurga hoiatus ei katke, kuni sihtmärk on tsoonis, ega sõltu suunatulest (suunatuli ainult tõstab taset). & R151 põhimõte~\cite{r151}, \cite{kong2026,konig2024} & TC18, TC01 \\ \hline
+N-14 & Kõrvalrea taga olev sõiduk (ülejärgmine rida) ei käivita sekkumist. & NHTSA BSI~\cite{nhtsa2024} & TC20 \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -259,23 +261,24 @@ Tabelis~\ref{tab:spec} on mudeli põhiparameetrid. Need on simulatsioonis muudet
 \begin{table}[H]
 \caption{Süsteemi spetsifikatsioon (mudeli parameetrid)}\label{tab:spec}
 \small
-\begin{tabularx}{\textwidth}{@{}Yr@{}}
-\toprule
-Parameeter & Väärtus \\ \midrule
-radari tsükkel / simulatsiooni samm & 50 ms (20 Hz) \\
-radari vaateväli, suund (vasak/parem) & $\pm75^\circ$, $\pm135^\circ$ \\
-radari ulatus & 0,3--80 m \\
-mõõtemüra $\sigma_R$, $\sigma_\theta$, $\sigma_v$ & 0,15 m; $1{,}5^\circ$; 0,1 m/s \\
-valehäire tõenäosus $P_{fa}$ & $10^{-6}$ \\
-jälje kinnitus / kustutus & 3 tabamust 5-st / 3 või 6 möödalasku \\
-sekkumise kestus, max külgkiirendus & $\ge2{,}5$ s, 3 m/s$^2$ \\
-RCTB aeglustus, pidurduse viide & 6 m/s$^2$, 0,2 s \\
-käivitustest, blokeeringu lävi & 0,5 s, 10 dB / 1 s \\ \bottomrule
+\begin{tabularx}{\textwidth}{|Y|r|}
+\hline
+\rowcolor{gray!18}\textbf{Parameeter} & \textbf{Väärtus} \\ \hline
+
+radari tsükkel / simulatsiooni samm & 50 ms (20 Hz) \\ \hline
+radari vaateväli, suund (vasak/parem) & $\pm75^\circ$, $\pm135^\circ$ \\ \hline
+radari ulatus & 0,3--80 m \\ \hline
+mõõtemüra $\sigma_R$, $\sigma_\theta$, $\sigma_v$ & 0,15 m; $1{,}5^\circ$; 0,1 m/s \\ \hline
+valehäire tõenäosus $P_{fa}$ & $10^{-6}$ \\ \hline
+jälje kinnitus / kustutus & 3 tabamust 5-st / 3 või 6 möödalasku \\ \hline
+sekkumise kestus, max külgkiirendus & $\ge2{,}5$ s, 3 m/s$^2$ \\ \hline
+RCTB aeglustus, pidurduse viide & 6 m/s$^2$, 0,2 s \\ \hline
+käivitustest, blokeeringu lävi & 0,5 s, 10 dB / 1 s \\ \hline
 \end{tabularx}
 \end{table}
 
 % ================================================================= 3
-\section{Komponentide valik}
+\section{KOMPONENTIDE VALIK}
 \subsection{Riistvara}
 Valiti kaks tagumist 76--81~GHz FMCW-nurgaradarit, mille aluseks on kiibisüsteem Texas Instruments AWR2944. Kiibil on 4 saate- ja 4 vastuvõtukanalit,
 C66x DSP, FFT-riistvarakiirendi, lockstep-režiimiga Cortex-R5F, turvamoodul ning 2× CAN FD ja Ethernet. Riistvara terviklus on suunatud tasemele ASIL~B~\cite{awr2944}.
@@ -302,7 +305,7 @@ Grupitöö mudeli ja katsete jaoks kasutati:
 \end{itemize}
 
 % ================================================================= 4
-\section{Süsteemi mudel (SysML)}
+\section{SÜSTEEMI MUDEL (SYSML)}
 Mudeli vaated on kasutusjuhud (joonis~\ref{fig:uc}), struktuur (joonis~\ref{fig:bdd} ja~\ref{fig:ibd}), olekud (joonis~\ref{fig:stm}), töötlemisahel (joonis~\ref{fig:act}) ja
 sekkumise ajaline järjestus (joonis~\ref{fig:sd}). Nõuete vaade on esitatud tabelina~\ref{tab:req}, kus iga nõue on seotud kontrollkatsega (SysML-i \textit{verify}-seos).
 
@@ -343,7 +346,7 @@ Olekumasin (joonis~\ref{fig:stm}) on simulatsioonis teostatud üks-ühele. Iga s
 \end{figure}
 
 % ================================================================= 5
-\section{Mudelid: sisendite ja väljundite seosed}
+\section{MUDELID: SISENDITE JA VÄLJUNDITE SEOSED}
 Peatükk kirjeldab simulatsioonis kasutatud seoseid. Kõik suurused on sõiduki kehateljestikus: $x$ ettepoole, $y$ vasakule, alguspunkt sõiduki keskel ja tagumine kaitseraud $x_r=-L/2$.
 
 \subsection{Radari mõõtemudel}
@@ -406,7 +409,7 @@ Parklas liigub sõiduk oma telje sihis ning tagurduskiirus ja aeglustus on piira
 Reageeriv juht pidurdab 1,2~s pärast esimest hoiatust. Mittereageeriv juht hoiatusi eirab, mis on halvim juhtum.
 
 % ================================================================= 6
-\section{Topoloogia ja andmeside}
+\section{TOPOLOOGIA JA ANDMESIDE}
 Süsteemi füüsiline ülesehitus ja võrgud on näidatud joonisel~\ref{fig:ibd}. Radarid on eraldi CAN FD siinil, et nende objektiloendi koormus ei mõjutaks šassiivõrku.
 Funktsiooni juhtplokk on ühendatud ESP ja EPS-iga šassii CAN FD siinil, kus sekkumisnõuetel on lühike periood.
 Kaamera ja keskvärav on ühendatud Ethernetiga. Keskvärava kaudu saadakse suunatule olek ja juhitakse kere juhtplokke (peegli LED, heli).
@@ -416,17 +419,18 @@ Elektriskeem on joonisel~\ref{fig:elec}.
 \begin{table}[H]
 \caption{Põhisignaalid}\label{tab:sig}
 \small
-\begin{tabularx}{\textwidth}{@{}Y>{\raggedright\arraybackslash}p{30mm}p{30mm}r@{}}
-\toprule
-Signaal & Saatja → saaja & Siin & Periood \\ \midrule
-objektiloend ($\le$ 64 obj.), diagn. & radar → fjp & CAN FD 1 & 50 ms \\
-sõidukiirus, rataste kiirus, käik & ESP → fjp & CAN FD 2 & 10 ms \\
-rooli nurk, juhi moment & EPS → fjp & CAN FD 2 & 10 ms \\
-sõidurajad & kaamera → fjp & Ethernet & 33 ms \\
-suunatuli, süsteemi lüliti & BCM → fjp & kere-CAN/GW & 100 ms \\
-pidurdusnõue (aeglustus, pöördemoment) & fjp → ESP & CAN FD 2 & 10 ms \\
-rooli lisamoment & fjp → EPS & CAN FD 2 & 10 ms \\
-LED-tase V/P, heli, teade & fjp → BCM/IC & GW & 50 ms \\ \bottomrule
+\begin{tabularx}{\textwidth}{|Y|>{\raggedright\arraybackslash}p{30mm}|p{30mm}|r|}
+\hline
+\rowcolor{gray!18}\textbf{Signaal} & \textbf{Saatja → saaja} & \textbf{Siin} & \textbf{Periood} \\ \hline
+
+objektiloend ($\le$ 64 obj.), diagn. & radar → fjp & CAN FD 1 & 50 ms \\ \hline
+sõidukiirus, rataste kiirus, käik & ESP → fjp & CAN FD 2 & 10 ms \\ \hline
+rooli nurk, juhi moment & EPS → fjp & CAN FD 2 & 10 ms \\ \hline
+sõidurajad & kaamera → fjp & Ethernet & 33 ms \\ \hline
+suunatuli, süsteemi lüliti & BCM → fjp & kere-CAN/GW & 100 ms \\ \hline
+pidurdusnõue (aeglustus, pöördemoment) & fjp → ESP & CAN FD 2 & 10 ms \\ \hline
+rooli lisamoment & fjp → EPS & CAN FD 2 & 10 ms \\ \hline
+LED-tase V/P, heli, teade & fjp → BCM/IC & GW & 50 ms \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -436,7 +440,7 @@ LED-tase V/P, heli, teade & fjp → BCM/IC & GW & 50 ms \\ \bottomrule
 \end{figure}
 
 % ================================================================= 7
-\section{Riist- ja tarkvara: kiibi võimekus}
+\section{RIIST- JA TARKVARA: KIIBI VÕIMEKUS}
 \subsection{Radari kiibisüsteem}
 Kiibi vajaliku arvutusvõimsuse hindamiseks eeldati radari kaadrit, kus on 128 chirpi × 256 proovi ja 16 virtuaalset kanalit (4 TX × 4 RX).
 See on grupi eeldus, mitte tootja konfiguratsioon. $N$-punktilise FFT töömaht on umbes $5N\log_2N$ ujukomatehet.
@@ -463,36 +467,37 @@ AURIX TC3xx täidab need nõuded~\cite{aurix}. AWR2944 juhtprotsessor ($\le$ ASI
 \caption{Katsete tulemused, $N=100$ kordust katse kohta (v1 -- esimene tarkvaraversioon, v2 -- pärast parandusi)}\label{tab:res}
 \small
 \setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{13mm}>{\raggedright\arraybackslash}p{38mm}Yrrr>{\raggedright\arraybackslash}p{22mm}@{}}
-\toprule
-ID & Nõue & Katse & Vastuvõtukriteerium & v1 & v2 & v2 kokkup. & v2 näitaja \\ \midrule
-TC01 & N-03, N-13 & auto läheneb vasakusse pimenurka ($\Delta v=+5$ km/h), suunatuld ei ole & L1 $\le$ 0,3 s tsooni sisenemisest, paremal hoiatust ei ole & 100\% & 100\% & 0\% & hoiatus 2,7 s ette$^a$ \\
-TC02 & N-04 & TC01 + suunatuli vasakule & L2 $\le$ 0,2 s & 100\% & 100\% & 0\% & viide 0,15 s \\
-TC03 & N-03 & auto paremas pimenurgas & L1 $\le$ 0,3 s, vasakul hoiatust ei ole & 100\% & 100\% & 0\% & hoiatus 2,7 s ette$^a$ \\
-TC04 & N-05 & kiiresti lähenev auto ($\Delta v=+25$ km/h) & hoiatus TTC $\ge$ 2,0 s & 100\% & 100\% & 0\% & TTC 3,47 s (min 3,34) \\
-TC05 & N-06 & auto ülejärgmises reas & hoiatust ei ole & 100\% & 100\% & 0\% & -- \\
-TC06 & N-06 & ego sõidab aeglasemast veokist mööda & hoiatust ei ole & 12\% & 93\% & 0\% & -- \\
-TC07 & N-02 & ego 8 km/h, auto tsoonis & olek OOTEL, hoiatust ei ole & 100\% & 100\% & 0\% & -- \\
-TC08 & N-07 & tähelepanematu rajavahetus (100 km/h), sekkumine sees & sekkumine, hoiatus sekkumise alguses, kokkupõrget ei ole, sõiduk ei lahku rajalt (R79) & 61\% & 100\% & 0\% & külgnihe max 0,61 m \\
-TC09 & -- & sama, sekkumine väljas & võrdlus & -- & -- & 100\% & -- \\
-TC10 & N-03 & mootorratas vasakus pimenurgas & L1 $\le$ 0,3 s & 100\% & 100\% & 0\% & hoiatus 3,3 s ette$^a$ \\
-TC11 & N-08 & ristuv auto vasakult, reageeriv juht & TTC $\ge$ 2,0 s, kokkupõrget ei ole & 73\% & 100\% & 0\% & TTC 3,28 s (min 2,67) \\
-TC12 & N-09 & ristuv auto, juht ei reageeri, RCTB & kokkupõrget ei ole & 21\% & 100\% & 0\% & min vahe 0,53 m \\
-TC13 & N-08/09 & ristuv auto kaubiku varjus, RCTB & hoiatus ja kokkupõrget ei ole & 0\% & 0\% & 100\% & TTC 0,87 s \\
-TC14 & N-08 & jalakäija paremalt (5 km/h) & hoiatus, kokkupõrget ei ole & 100\% & 100\% & 0\% & TTC 2,21 s \\
-TC15 & N-06 & auto sõidab ego tagant eemale & hoiatust ei ole & 100\% & 100\% & 0\% & -- \\
-TC16 & N-10 & vasak radar blokeeritud (20 dB) & RIKE $\le$ 1,5 s, teade & 100\% & 100\% & 0\% & rike 1,0 s \\
-TC17 & N-10 & parema radari side katkeb & RIKE $\le$ 0,8 s & 100\% & 100\% & 0\% & rike 0,6 s \\
-TC18 & N-13 & aeglaselt mööduv auto ($\Delta v=+3$ km/h) & hoiatus ei katke, kuni auto on tsoonis & 36\% & 99\% & 0\% & katkestus max 0,05 s \\
-TC19 & N-07 & NHTSA BSI: rajavahetus suunatulega, 72,4 km/h & nagu TC08 & 61\% & 100\% & 0\% & külgnihe max 0,61 m \\
-TC20 & N-14 & NHTSA BSI valepositiivne: auto ülejärgmises reas & sekkumist ei ole, rajavahetus õnnestub & 100\% & 100\% & 0\% & -- \\ 
-\bottomrule
-\multicolumn{8}{@{}l}{\tiny $^a$ negatiivne viide: lähenev sõiduk tekitas CVW-hoiatuse juba enne tsooni sisenemist (keskmiselt 2,7 s, mootorrattal 3,3 s varem).}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{13mm}|>{\raggedright\arraybackslash}p{38mm}|Y|r|r|r|>{\raggedright\arraybackslash}p{22mm}|}
+\hline
+\rowcolor{gray!18}\textbf{ID} & \textbf{Nõue} & \textbf{Katse} & \textbf{Kriteerium} & \textbf{v1} & \textbf{v2} & \textbf{v2 kokkup.} & \textbf{v2 näitaja} \\ \hline
+
+TC01 & N-03, N-13 & auto läheneb vasakusse pimenurka ($\Delta v=+5$ km/h), suunatuld ei ole & L1 $\le$ 0,3 s tsooni sisenemisest, paremal hoiatust ei ole & 100\% & 100\% & 0\% & hoiatus 2,7 s ette$^a$ \\ \hline
+TC02 & N-04 & TC01 + suunatuli vasakule & L2 $\le$ 0,2 s & 100\% & 100\% & 0\% & viide 0,15 s \\ \hline
+TC03 & N-03 & auto paremas pimenurgas & L1 $\le$ 0,3 s, vasakul hoiatust ei ole & 100\% & 100\% & 0\% & hoiatus 2,7 s ette$^a$ \\ \hline
+TC04 & N-05 & kiiresti lähenev auto ($\Delta v=+25$ km/h) & hoiatus TTC $\ge$ 2,0 s & 100\% & 100\% & 0\% & TTC 3,47 s (min 3,34) \\ \hline
+TC05 & N-06 & auto ülejärgmises reas & hoiatust ei ole & 100\% & 100\% & 0\% & -- \\ \hline
+TC06 & N-06 & ego sõidab aeglasemast veokist mööda & hoiatust ei ole & 12\% & 93\% & 0\% & -- \\ \hline
+TC07 & N-02 & ego 8 km/h, auto tsoonis & olek OOTEL, hoiatust ei ole & 100\% & 100\% & 0\% & -- \\ \hline
+TC08 & N-07 & tähelepanematu rajavahetus (100 km/h), sekkumine sees & sekkumine, hoiatus sekkumise alguses, kokkupõrget ei ole, sõiduk ei lahku rajalt (R79) & 61\% & 100\% & 0\% & külgnihe max 0,61 m \\ \hline
+TC09 & -- & sama, sekkumine väljas & võrdlus & -- & -- & 100\% & -- \\ \hline
+TC10 & N-03 & mootorratas vasakus pimenurgas & L1 $\le$ 0,3 s & 100\% & 100\% & 0\% & hoiatus 3,3 s ette$^a$ \\ \hline
+TC11 & N-08 & ristuv auto vasakult, reageeriv juht & TTC $\ge$ 2,0 s, kokkupõrget ei ole & 73\% & 100\% & 0\% & TTC 3,28 s (min 2,67) \\ \hline
+TC12 & N-09 & ristuv auto, juht ei reageeri, RCTB & kokkupõrget ei ole & 21\% & 100\% & 0\% & min vahe 0,53 m \\ \hline
+TC13 & N-08/09 & ristuv auto kaubiku varjus, RCTB & hoiatus ja kokkupõrget ei ole & 0\% & 0\% & 100\% & TTC 0,87 s \\ \hline
+TC14 & N-08 & jalakäija paremalt (5 km/h) & hoiatus, kokkupõrget ei ole & 100\% & 100\% & 0\% & TTC 2,21 s \\ \hline
+TC15 & N-06 & auto sõidab ego tagant eemale & hoiatust ei ole & 100\% & 100\% & 0\% & -- \\ \hline
+TC16 & N-10 & vasak radar blokeeritud (20 dB) & RIKE $\le$ 1,5 s, teade & 100\% & 100\% & 0\% & rike 1,0 s \\ \hline
+TC17 & N-10 & parema radari side katkeb & RIKE $\le$ 0,8 s & 100\% & 100\% & 0\% & rike 0,6 s \\ \hline
+TC18 & N-13 & aeglaselt mööduv auto ($\Delta v=+3$ km/h) & hoiatus ei katke, kuni auto on tsoonis & 36\% & 99\% & 0\% & katkestus max 0,05 s \\ \hline
+TC19 & N-07 & NHTSA BSI: rajavahetus suunatulega, 72,4 km/h & nagu TC08 & 61\% & 100\% & 0\% & külgnihe max 0,61 m \\ \hline
+TC20 & N-14 & NHTSA BSI valepositiivne: auto ülejärgmises reas & sekkumist ei ole, rajavahetus õnnestub & 100\% & 100\% & 0\% & -- \\ \hline
 \end{tabularx}
+
+{\footnotesize $^a$ negatiivne viide: lähenev sõiduk tekitas CVW-hoiatuse juba enne tsooni sisenemist (keskmiselt 2,7 s, mootorrattal 3,3 s varem).\par}
 \end{table}
 
 % ================================================================= 8
-\section{Katsetuste plaan ja teostus}
+\section{KATSETUSTE PLAAN JA TEOSTUS}
 \subsection{Mida plaaniti}
 Grupitöö algne eesmärk oli süsteemi SysML-mudeli kontrollimine katsetega. Füüsilise maketi asemel valiti simulatsioon (MiL), sest:
 (1) 77~GHz radarit ega ESP/EPS sekkumist ei saa õppetöö raames päris sõidukil ohutult katsetada;
@@ -520,7 +525,7 @@ Katsete kirjeldused on tabelis~\ref{tab:res}. Lisaks tehti kolm parameetrilist k
 \end{figure}
 
 % ================================================================= 9
-\section{Tulemused}
+\section{TULEMUSED}
 \subsection{Katsete koondtulemus}
 Tabel~\ref{tab:res} näitab mõlema tarkvaraversiooni tulemusi. TC09 on võrdluskatse ja seda ei hinnata, seega hinnatakse 19 katset.
 Esimese versiooniga (v1) läbiti 13 katset 100\% kordustest. Läbimata või osaliselt läbitud olid TC06, TC08, TC11, TC12, TC13, TC18 ja TC19.
@@ -534,15 +539,16 @@ Lisaks tekitasid kahe radari tuvastused samast objektist kaks jälge, kuni lisat
 \begin{table}[H]
 \caption{Tarkvara muudatused versioonis v2}\label{tab:chg}
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{60mm}Y@{}}
-\toprule
-Probleem (katse) & Muudatus \\ \midrule
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{60mm}|Y|}
+\hline
+\rowcolor{gray!18}\textbf{Probleem (katse)} & \textbf{Muudatus} \\ \hline
+
 Pika veoki lähim punkt püsib radari kõrval, mistõttu veok paistab pimenurgas „seisvana“ (TC06) &
-eestpoolt ilmunud jälg ($p_{x,0}>x_r-1$, $v_x\le1{,}5$ m/s) loetakse möödasõidetavaks; tsoonihoiatus alles $\ge4$ tabamusega jäljele \\
-RCTA hoiatus kadus, kui ego ise tagurdas objekti teele (TC11, TC12) & konflikti aken laiendati ego esiotsani ($x_\text{ül}=L/2$), hoiatuslävi 3,0 → 3,5 s \\
-RCTB pidurdas liiga hilja, sõiduk peatus ristuva auto sõidureas (TC12) & pidurdus ka peatumisteekonna järgi (vrd~(\ref{eq:rctb})); pidur vabastatakse alles siis, kui tagurdusrada on vaba \\
-Sekkumine lõppes kindla aja järel, juht pööras uuesti ja sõiduk lahkus rajalt (TC08, TC19) & sekkumist hoitakse, kuni tsoon on 0,5 s vaba; aeglustus 1 m/s$^2$ eemaldati \\
-Hoiatus katkes, kui mööduv auto jõudis tsooni esiossa, kus tagaradar seda enam ei näe (TC18) & tsooni hüsterees 0,5 m, hoiatuse hoidmine 0,3 s; sõiduki kõrval jälge ennustatakse kuni 1 s ilma külgkiiruseta \\ \bottomrule
+eestpoolt ilmunud jälg ($p_{x,0}>x_r-1$, $v_x\le1{,}5$ m/s) loetakse möödasõidetavaks; tsoonihoiatus alles $\ge4$ tabamusega jäljele \\ \hline
+RCTA hoiatus kadus, kui ego ise tagurdas objekti teele (TC11, TC12) & konflikti aken laiendati ego esiotsani ($x_\text{ül}=L/2$), hoiatuslävi 3,0 → 3,5 s \\ \hline
+RCTB pidurdas liiga hilja, sõiduk peatus ristuva auto sõidureas (TC12) & pidurdus ka peatumisteekonna järgi (vrd~(\ref{eq:rctb})); pidur vabastatakse alles siis, kui tagurdusrada on vaba \\ \hline
+Sekkumine lõppes kindla aja järel, juht pööras uuesti ja sõiduk lahkus rajalt (TC08, TC19) & sekkumist hoitakse, kuni tsoon on 0,5 s vaba; aeglustus 1 m/s$^2$ eemaldati \\ \hline
+Hoiatus katkes, kui mööduv auto jõudis tsooni esiossa, kus tagaradar seda enam ei näe (TC18) & tsooni hüsterees 0,5 m, hoiatuse hoidmine 0,3 s; sõiduki kõrval jälge ennustatakse kuni 1 s ilma külgkiiruseta \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -595,7 +601,7 @@ Varjestusest tingitud ohtu ei saa lahendada ainult funktsiooniloogikaga. Vaja on
 \end{figure}
 
 % ================================================================= 10
-\section{Arutelu}
+\section{ARUTELU}
 Süsteemi põhifunktsioonid (BSD, CVW, sekkumine, RCTA ja diagnostika) vastasid pärast parandusi nõuetele peaaegu kõigis katsetes.
 TC06 läbiti 93\% ja TC18 99\% kordustest. TC13 on SOTIF-piirang, mida tarkvara üksi ei lahenda.
 Mitu katsetes leitud viga vastab uuringutes päris autodel leitud probleemidele: hoiatuse katkemine~\cite{kong2026} ja varjatud ristuv liiklus~\cite{aaa2024}.
@@ -619,7 +625,7 @@ Edasise tööna on kavas järgmine. Laiendatud sihtmärgi mudel, kus on mitu pee
 Viimane on ka teadusartiklite järgi lahtine probleem~\cite{birkemeyer2023}.
 
 % ================================================================= 12
-\section{Grupiliikmete hinnangud}
+\section{GRUPILIIKMETE HINNANGUD}
 \subsection{Romario Voksepp}
 Minu ülesanne oli süsteemi topoloogia ja SysML-diagrammid. Hästi läks see, et plokkdefinitsioonide ja sisemine plokkdiagramm panid kohe paika vastutuse piiri:
 meie süsteem saadab sekkumisnõude, kuid ESP ja EPS vastutavad selle täitmise eest. Topoloogia joonistamisel sain aru, miks radarid on eraldi CAN FD siinil
@@ -711,14 +717,15 @@ Interaktiivne simulaator avaneb brauseris lingilt (internetiühendus on vajalik 
 
 Lähtekood ja katsetulemused: \url{https://github.com/karmokask-pixel/bsd-rcta-simulaator}. Simulaator on üks HTML-fail (\tc{index.html}), mida saab avada ka ilma internetiühenduseta.
 
-\begin{tabularx}{\textwidth}{@{}lY@{}}
-\toprule
-Fail & Sisu \\ \midrule
-\tc{sim-core.js} & mudel: parameetrid, radari mõõtemudel, rühmitus, Kalmani filter, olekumasin ja funktsiooniloogika, juhi/sõiduki mudel, katsestsenaariumid TC01--TC20 \\
-\tc{run-tests.js} & katsepink: \tc{node sim/run-tests.js 100 2} käivitab iga katse 100 korda tarkvaraversiooniga v2 ja salvestab \tc{tulemused/results\_v2.json} \\
-\tc{experiments.js} & parameetrilised katsed (joonis~\ref{fig:pd}, \ref{fig:lc}--\ref{fig:occl}) \\
-\tc{plots.py} & graafikud \\
-\tc{index.html} & interaktiivne simulaator (\tc{build.py} ehitab selle failidest \tc{sim/page.html} ja \tc{sim/sim-core.js}) \\ \bottomrule
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\rowcolor{gray!18}\textbf{Fail} & \textbf{Sisu} \\ \hline
+
+\tc{sim-core.js} & mudel: parameetrid, radari mõõtemudel, rühmitus, Kalmani filter, olekumasin ja funktsiooniloogika, juhi/sõiduki mudel, katsestsenaariumid TC01--TC20 \\ \hline
+\tc{run-tests.js} & katsepink: \tc{node sim/run-tests.js 100 2} käivitab iga katse 100 korda tarkvaraversiooniga v2 ja salvestab \tc{tulemused/results\_v2.json} \\ \hline
+\tc{experiments.js} & parameetrilised katsed (joonis~\ref{fig:pd}, \ref{fig:lc}--\ref{fig:occl}) \\ \hline
+\tc{plots.py} & graafikud \\ \hline
+\tc{index.html} & interaktiivne simulaator (\tc{build.py} ehitab selle failidest \tc{sim/page.html} ja \tc{sim/sim-core.js}) \\ \hline
 \end{tabularx}
 
 \vspace{4mm}
