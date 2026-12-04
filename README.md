@@ -10,7 +10,7 @@ sekkumine (EPS/ESP, RCTB) ja diagnostika.
 
 ## Kasutamine
 
-**Ava simulaator brauseris:** https://raw.githack.com/karmokask-pixel/bsd-rcta-simulaator/main/index.html
+**Ava simulaator brauseris:** https://raw.githack.com/karmokask-pixel/bsd-rcta-simulaator/31cb5edf559ccadcf38b07c7f51e4c90fd9f79ac/index.html
 
 **Interaktiivne simulaator:** ava `index.html` brauseris (internetti pole vaja).
 Vali stsenaarium TC01–TC20 või vaba sõit (nooleklahvid, Q/E suunatuli, parklas ↓ tagurdus).
