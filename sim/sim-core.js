@@ -1,7 +1,7 @@
 /*
  * BSD/RCTA hoiatus- ja sekkumissüsteemi simulatsioonimudel
  * Grupitöö: Pimenurga jälgimine ja ristuva liikluse hoiatus- ja sekkumissüsteem
- * (R. Voksepp, A. O. Maasik, K-R. Mändar, K. Kask), TTK TAT439, 2026
+ * (R. Voksepp, K-R. Mändar, K. Kask), TTK TAT439, 2026
  *
  * Mudeli osad: sõiduki kinemaatika, radarianduri mudel (SNR, Swerling-1 tuvastus,
  * mõõtemüra, varjestus, blokeering), objektide jälgimine (Kalmani filter + M/N kinnitus),

@@ -70,7 +70,7 @@
 \vfill
 \begin{flushright}
 \begin{tabular}{@{}l@{}}
-\textbf{Autorid:} Romario Voksepp, Artti Oskar Maasik,\\ \phantom{\textbf{Autorid:} }Karl-Reedik Mändar, Karmo Kask\\[4pt]
+\textbf{Autorid:} Romario Voksepp, Karl-Reedik Mändar,\\ \phantom{\textbf{Autorid:} }Karmo Kask\\[4pt]
 \textbf{Juhendaja:} Henri Vennikas
 \end{tabular}
 \end{flushright}
@@ -129,10 +129,9 @@ Töö piiritlus: käsitletakse sõiduautot (kategooria M1) kahe tagumise nurgara
 \begin{tabularx}{\columnwidth}{@{}lY@{}}
 \toprule
 Liige & Vastutusala \\ \midrule
-R. Voksepp & \taidal{täita} \\
-A. O. Maasik & \taidal{täita} \\
-K-R. Mändar & nõuded, seadusandlus ja standardid~\cite{mandar2026} \\
-K. Kask & riist- ja tarkvara kirjeldus~\cite{kask2026}, \taidal{täiendada} \\ \bottomrule
+R. Voksepp & süsteemi topoloogia ja andmeside (ptk~6), SysML-diagrammid (ptk~4), esitluse ülesehitus \\
+K-R. Mändar & nõuded, seadusandlus ja standardid~\cite{mandar2026} (ptk~2), katsete vastuvõtukriteeriumid UN R79, R151 ja NHTSA järgi \\
+K. Kask & riist- ja tarkvara ning kiibi võimekus~\cite{kask2026} (ptk~3, 7), matemaatiline mudel (ptk~5), simulaator ja katsepink, katsetused ja aruande koostamine \\ \bottomrule
 \end{tabularx}
 \end{table}
 
@@ -605,22 +604,26 @@ Süsteemi katsetamiseks ehitati interaktiivne simulaator ja katsepink. Peamised 
 
 % ================================================================= 12
 \section{Grupiliikmete hinnangud}
+\subsection*{Romario Voksepp}
+Minu ülesanne oli süsteemi topoloogia ja SysML-diagrammid. Hästi läks see, et plokkdefinitsioonide ja sisemine plokkdiagramm panid kohe paika vastutuse piiri:
+meie süsteem saadab sekkumisnõude, kuid ESP ja EPS vastutavad selle täitmise eest. Topoloogia joonistamisel sain aru, miks radarid on eraldi CAN FD siinil
+ja miks sõidukite selgroovõrk liigub Etherneti suunas. Raskem oli otsustada, millise detailsusega diagramme teha, et need oleksid loetavad, kuid kirjeldaksid süsteemi täielikult.
+Tulevikus alustaksin SysML-mudelit varem ja seoksin selle nõuetega kohe algusest, mitte töö lõpus. Kursuse käigus õppisin, kuidas autos olevad juhtplokid
+omavahel suhtlevad ja kuidas üht funktsiooni kirjeldada mitmest vaatest: struktuur, käitumine ja andmeside.
+
+\subsection*{Karl-Reedik Mändar}
+Minu osa olid süsteemi nõuded, seadusandlus ja standardid. Hästi läks nõuete jagamine kolmeks tasandiks: paigaldamise kohustus, paigaldatud funktsiooni tüübikinnitus
+ja toimivuse hindamine. See tegi selgeks, et kuigi sõiduautole on kohustuslik ainult tagurdamistuvastus, peab roolimisega sekkuv süsteem läbima UN R79 katsed.
+Kõige huvitavam oli näha, et uuringutes päris autodel leitud probleemid, näiteks hoiatuse katkemine ja varjatud ristuv liiklus, tulid välja ka meie simulatsioonis.
+Paremini oleks saanud teha seda, et nõuded oleksid valmis enne katsete kavandamist, sest osa katseid tuli hiljem nõuete põhjal juurde lisada.
+Kursusel õppisin lugema UNECE reegleid ja ISO standardite kirjeldusi ning eristama kohustuslikke nõudeid tarbijatestidest.
+
 \subsection*{Karmo Kask}
-\taida{mustand -- Karmo vaatab üle ja kirjutab oma sõnadega ümber}
-Minu osa oli süsteemi riist- ja tarkvara kirjeldus. Hästi läks see, et tehnilises kirjelduses tehtud analüüs andis simulatsioonile kohe struktuuri:
+Minu osa oli süsteemi riist- ja tarkvara, matemaatiline mudel, simulaator ja katsetused. Hästi läks see, et tehnilises kirjelduses tehtud analüüs andis simulatsioonile kohe struktuuri:
 eraldi andur, funktsiooni juhtplokk ja täiturid ning mõlemad diagnostikatasemed.
 Kõige rohkem õppisin sellest, et iga katse, mis kukkus läbi, leidis kas mudeli vea või loogika puuduse, mida paberil ei paistnud.
 Näiteks pika veoki puhul ei piisa ühest peegelduspunktist ja tagurdamisel peab pidurdusloogika arvestama ka sõiduki enda liikumist.
 Edaspidi teeksin katsestsenaariumid valmis enne loogika kirjutamist ning kasutaksin versioonihaldust algusest peale, et v1 ja v2 erinevus oleks paremini dokumenteeritud.
-
-\subsection*{Romario Voksepp}
-\taida{Mis läks hästi? Mida saaks tulevikus paremini teha? Mida õppisid grupitöö ja kursuse käigus?}
-
-\subsection*{Artti Oskar Maasik}
-\taida{Mis läks hästi? Mida saaks tulevikus paremini teha? Mida õppisid grupitöö ja kursuse käigus?}
-
-\subsection*{Karl-Reedik Mändar}
-\taida{Mis läks hästi? Mida saaks tulevikus paremini teha? Mida õppisid grupitöö ja kursuse käigus?}
 
 % ================================================================= ALLIKAD
 \begin{thebibliography}{99}\small

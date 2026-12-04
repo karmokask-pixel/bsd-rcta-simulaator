@@ -1,7 +1,7 @@
 # Pimenurga jälgimise ja ristuva liikluse hoiatus- ja sekkumissüsteemi simulaator
 
 Tallinna Tehnikakõrgkool, Auto integreeritud süsteemid (TAT439), grupitöö 2026.
-Autorid: Romario Voksepp, Artti Oskar Maasik, Karl-Reedik Mändar, Karmo Kask. Juhendaja: Henri Vennikas.
+Autorid: Romario Voksepp, Karl-Reedik Mändar, Karmo Kask. Juhendaja: Henri Vennikas.
 
 Simulatsioonimudel kirjeldab sõiduauto kahe tagumise nurgaradariga BSD/RCTA süsteemi:
 radari mõõtemudel (SNR, Swerling-1 tuvastus, mõõtemüra, varjestus, blokeering) → rühmitus →
