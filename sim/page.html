@@ -197,16 +197,48 @@ function draw() {
   const cx = park ? 0 : ego.x, cy = park ? 0 : 0;
   const X = (x, y) => ox + (x - cx) * sc, Y = (x, y) => oy - (y - cy) * sc;
   ctx.clearRect(0, 0, W, H);
-  // tee
+  // ---- maastik ja tee
+  const tnow = sim.t;
   if (!park) {
-    ctx.fillStyle = '#2f3237'; ctx.fillRect(0, Y(0, 8.75), W, 14 * sc);
-    ctx.strokeStyle = '#d9dbde'; ctx.lineWidth = 2; ctx.setLineDash([18, 22]); ctx.lineDashOffset = (ego.x * sc) % 40;
-    for (const yl of [-1.75, 1.75, 5.25]) { ctx.beginPath(); ctx.moveTo(0, Y(0, yl)); ctx.lineTo(W, Y(0, yl)); ctx.stroke(); }
-    ctx.setLineDash([]); ctx.lineWidth = 3; for (const yl of [-5.25, 8.75]) { ctx.beginPath(); ctx.moveTo(0, Y(0, yl)); ctx.lineTo(W, Y(0, yl)); ctx.stroke(); }
+    // muru ja teepeenrad
+    ctx.fillStyle = '#4a6b3a'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 60; i++) { const gx = ((i * 97.3 - ego.x * sc * 1.0) % (W + 40) + W + 40) % (W + 40) - 20, gy = (i * 53.7) % H;
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.06)'; ctx.beginPath(); ctx.arc(gx, gy, 6 + (i % 5) * 3, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#8b8f86'; ctx.fillRect(0, Y(0, 9.75), W, 1.0 * sc); ctx.fillRect(0, Y(0, -5.25), W, 1.0 * sc);
+    const g = ctx.createLinearGradient(0, Y(0, 8.75), 0, Y(0, -5.25)); g.addColorStop(0, '#34373c'); g.addColorStop(0.5, '#3a3d42'); g.addColorStop(1, '#313438');
+    ctx.fillStyle = g; ctx.fillRect(0, Y(0, 8.75), W, 14 * sc);
+    // asfaldi tekstuur ja rattarööpad
+    ctx.fillStyle = 'rgba(0,0,0,.10)';
+    for (const ly of [0, 3.5, -3.5, 7]) for (const off of [-0.85, 0.85]) ctx.fillRect(0, Y(0, ly + off + 0.25), W, 0.5 * sc);
+    // piirded
+    ctx.strokeStyle = '#c9ccd1'; ctx.lineWidth = Math.max(2, 0.12 * sc);
+    for (const yl of [9.45, -4.95]) { ctx.beginPath(); ctx.moveTo(0, Y(0, yl)); ctx.lineTo(W, Y(0, yl)); ctx.stroke(); }
+    ctx.fillStyle = '#7d8086'; const pst = 4;
+    for (let px = Math.floor((ego.x - 60) / pst) * pst; px < ego.x + 60; px += pst) for (const yl of [9.45, -4.95]) ctx.fillRect(X(px, 0) - 2, Y(0, yl) - 2, 4, 4);
+    // teekate: rajajooned (3 m joon, 9 m vahe), äärejooned
+    ctx.strokeStyle = '#eceef0'; ctx.lineWidth = Math.max(2, 0.15 * sc);
+    ctx.setLineDash([3 * sc, 9 * sc]); ctx.lineDashOffset = ((ego.x * sc) % (12 * sc));
+    for (const yl of [-1.75, 1.75, 5.25]) { ctx.beginPath(); ctx.moveTo(-12 * sc, Y(0, yl)); ctx.lineTo(W + 12 * sc, Y(0, yl)); ctx.stroke(); }
+    ctx.setLineDash([]);
+    for (const yl of [-5.0, 8.5]) { ctx.beginPath(); ctx.moveTo(0, Y(0, yl)); ctx.lineTo(W, Y(0, yl)); ctx.stroke(); }
+    // kilomeetripostid
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+    for (let px = Math.floor((ego.x - 80) / 50) * 50; px < ego.x + 80; px += 50) ctx.fillText(Math.round(px) + ' m', X(px, 0), Y(0, -6.1) + 12);
   } else {
-    ctx.fillStyle = '#2f3237'; ctx.fillRect(0, Y(0, -2.35), W, 7 * sc);
-    ctx.strokeStyle = '#d9dbde'; ctx.lineWidth = 2;
-    for (let x = -16.9; x < 17; x += 2.6) { ctx.beginPath(); ctx.moveTo(X(x, 0), Y(0, 2.6)); ctx.lineTo(X(x, 0), Y(0, -2.35)); ctx.stroke(); }
+    ctx.fillStyle = '#3c3f44'; ctx.fillRect(0, 0, W, H);
+    // haljasala ja äärekivi parkimiskohtade taga
+    ctx.fillStyle = '#4a6b3a'; ctx.fillRect(0, 0, W, Y(0, 4.2)); ctx.fillStyle = '#9a9d98'; ctx.fillRect(0, Y(0, 4.2), W, 0.25 * sc);
+    for (let i = 0; i < 18; i++) { ctx.fillStyle = '#3d5c30'; ctx.beginPath(); ctx.arc(X(-24 + i * 3.1, 0), Y(0, 5.6 + (i % 3) * 0.6), (0.9 + (i % 4) * 0.25) * sc, 0, 7); ctx.fill(); }
+    // asfalt laigud
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = i % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.03)'; ctx.beginPath(); ctx.arc((i * 131.7) % W, (i * 71.3) % H, 8 + (i % 6) * 4, 0, 7); ctx.fill(); }
+    // parkimiskohad (2,6 m) mõlemal pool sõiduteed
+    ctx.strokeStyle = '#eceef0'; ctx.lineWidth = Math.max(2, 0.12 * sc);
+    for (let x = -26 - 0.0; x < 27; x += 2.6) { const xx = x + 1.3; ctx.beginPath(); ctx.moveTo(X(xx, 0), Y(0, 2.6)); ctx.lineTo(X(xx, 0), Y(0, -2.35)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(xx, 0), Y(0, -8.75)); ctx.lineTo(X(xx, 0), Y(0, -13.6)); ctx.stroke(); }
+    // sõidutee servajooned ja suunanooled
+    ctx.setLineDash([1.5 * sc, 1.5 * sc]); ctx.beginPath(); ctx.moveTo(0, Y(0, -5.55)); ctx.lineTo(W, Y(0, -5.55)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(236,238,240,.55)';
+    for (const [ax, dir, ay] of [[-12, 1, -4.0], [12, -1, -7.1]]) { ctx.beginPath(); ctx.moveTo(X(ax + dir * 1.6, 0), Y(0, ay)); ctx.lineTo(X(ax, 0), Y(0, ay + 0.55)); ctx.lineTo(X(ax, 0), Y(0, ay + 0.2)); ctx.lineTo(X(ax - dir * 1.4, 0), Y(0, ay + 0.2)); ctx.lineTo(X(ax - dir * 1.4, 0), Y(0, ay - 0.2)); ctx.lineTo(X(ax, 0), Y(0, ay - 0.2)); ctx.lineTo(X(ax, 0), Y(0, ay - 0.55)); ctx.closePath(); ctx.fill(); }
   }
   // tsoonid ja vaateväljad kehateljestikus
   const c = Math.cos(ego.psi), s = Math.sin(ego.psi), ex = ego.x, ey = ego.y;
@@ -214,10 +246,10 @@ function draw() {
   const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach((p, i) => { const q = B(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } };
   const F = P.fn, xr = -P.ego.L / 2, w2 = P.ego.W / 2, fn = sim.fn;
   for (const sd of [1, -1]) {
-    const rr = 26, R = P.radar, a0 = sd * R.boresightDeg * Math.PI / 180, fov = R.fovDeg * Math.PI / 180, m = [R.mountX, sd * R.mountY];
-    const pts = [m]; for (let k = 0; k <= 24; k++) { const a = a0 - fov + 2 * fov * k / 24; pts.push([m[0] + rr * Math.cos(a), m[1] + rr * Math.sin(a)]); }
+    const rr0 = 26, R = P.radar, a0 = sd * R.boresightDeg * Math.PI / 180, fov = R.fovDeg * Math.PI / 180, m = [R.mountX, sd * R.mountY];
+    const pts = [m]; for (let k = 0; k <= 24; k++) { const a = a0 - fov + 2 * fov * k / 24; pts.push([m[0] + rr0 * Math.cos(a), m[1] + rr0 * Math.sin(a)]); }
     const blocked = (sd > 0 && sim.faults.blockL) || (sd < 0 && sim.faults.commR);
-    poly(pts, blocked ? 'rgba(255,79,0,.10)' : 'rgba(120,180,255,.10)', null);
+    poly(pts, blocked ? 'rgba(255,79,0,.12)' : 'rgba(120,190,255,.10)', 'rgba(120,190,255,.25)');
     if (fn.state === 'BSD_AKTIIVNE' || !park) {
       const lv = sd > 0 ? fn.warn.L : fn.warn.R;
       poly([[xr - F.zoneBehind, sd * (w2 + F.zoneLatMin)], [F.zoneFrontX, sd * (w2 + F.zoneLatMin)], [F.zoneFrontX, sd * (w2 + F.zoneLatMax)], [xr - F.zoneBehind, sd * (w2 + F.zoneLatMax)]],
@@ -226,13 +258,94 @@ function draw() {
     if (park) { const lv = sd > 0 ? fn.rcta.L : fn.rcta.R;
       poly([[xr - 0.3, sd * (w2 + 0.5)], [xr - F.rctaBehind, sd * (w2 + 0.5)], [xr - F.rctaBehind, sd * 25], [xr - 0.3, sd * 25]], lv ? 'rgba(255,79,0,.25)' : 'rgba(255,255,255,.04)', 'rgba(255,255,255,.25)'); }
   }
-  // sõidukid
-  const car = (x, y, psi, L, Wd, col, lbl) => { const p = S.boxCorners(x, y, psi, L, Wd); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(X(...q), Y(...q)) : ctx.moveTo(X(...q), Y(...q))); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke();
-    if (lbl) { ctx.fillStyle = '#fff'; ctx.font = '500 12px Geist, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lbl, X(x, y), Y(x, y) - (Wd / 2) * sc - 6); } };
-  for (const o of sim.obstacles) car(o.x, o.y, o.psi, o.L, o.W, '#6c7079', null);
-  for (const t of sim.targets) car(t.x, t.y, t.psi, t.L, t.W, t.kind === 'jalakäija' ? '#47b8ff' : t.kind === 'mootorratas' ? '#c89bff' : '#9fb7cf', t.kind !== 'auto' ? t.kind : null);
-  car(ego.x, ego.y, park ? ego.psi : Math.atan2(ego.vy, Math.max(ego.v, 1)), P.ego.L, P.ego.W, sim.collision ? '#ff4f00' : '#f4f4f5', null);
-  const nose = B(P.ego.L / 2 - 0.4, 0); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(nose[0], nose[1], 3, 0, 7); ctx.fill();
+  // ---- sõidukid (ülaltvaade, mõõdud meetrites; kohalik x ettepoole, y vasakule)
+  const blink = Math.floor(tnow * 2.5) % 2 === 0;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); };
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.min(255, Math.max(0, r * k)); g = Math.min(255, Math.max(0, g * k)); b = Math.min(255, Math.max(0, b * k)); return `rgb(${r|0},${g|0},${b|0})`; };
+  const place = (x, y, psi, fn_) => { ctx.save(); ctx.translate(X(x, y), Y(x, y)); ctx.scale(sc, -sc); ctx.rotate(psi); fn_(); ctx.restore(); };
+  function drawCar(L, Wd, col, o) {
+    const hl = L / 2, hw = Wd / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-hl + 0.12, -hw - 0.12, L, Wd, 0.45); ctx.fill();               // vari
+    ctx.fillStyle = '#111'; for (const wx of [hl - 0.95, -hl + 0.9]) for (const wy of [hw - 0.12, -hw - 0.1]) { rr(wx - 0.34, wy - 0.02, 0.68, 0.24, 0.06); ctx.fill(); }  // rattad
+    const g = ctx.createLinearGradient(0, -hw, 0, hw); g.addColorStop(0, shade(col, 0.78)); g.addColorStop(0.5, shade(col, 1.12)); g.addColorStop(1, shade(col, 0.78));
+    ctx.fillStyle = g; rr(-hl, -hw, L, Wd, 0.42); ctx.fill(); ctx.lineWidth = 0.04; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.stroke();
+    // kapott joon, katus, klaasid
+    const wsF = hl - 1.25, wsB = hl - 1.85, rwF = -hl + 1.25, rwB = -hl + 0.7;
+    ctx.fillStyle = '#1b2a36';
+    ctx.beginPath(); ctx.moveTo(wsF, -hw + 0.22); ctx.lineTo(wsF, hw - 0.22); ctx.lineTo(wsB, hw - 0.14); ctx.lineTo(wsB, -hw + 0.14); ctx.closePath(); ctx.fill();   // esiklaas
+    ctx.beginPath(); ctx.moveTo(rwF, -hw + 0.16); ctx.lineTo(rwF, hw - 0.16); ctx.lineTo(rwB, hw - 0.26); ctx.lineTo(rwB, -hw + 0.26); ctx.closePath(); ctx.fill();   // tagaklaas
+    ctx.fillStyle = '#22343f'; rr(rwF, hw - 0.17, wsB - rwF, 0.1, 0.03); ctx.fill(); rr(rwF, -hw + 0.07, wsB - rwF, 0.1, 0.03); ctx.fill();   // külgaknad
+    ctx.fillStyle = shade(col, 0.95); rr(rwF + 0.05, -hw + 0.2, wsB - rwF - 0.1, Wd - 0.4, 0.2); ctx.fill();   // katus
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(rwF + 0.25, -0.25, wsB - rwF - 0.5, 0.18, 0.08); ctx.fill();    // läige
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 0.03; ctx.beginPath(); ctx.moveTo(hl - 0.15, -0.35); ctx.lineTo(wsF + 0.1, -0.45); ctx.moveTo(hl - 0.15, 0.35); ctx.lineTo(wsF + 0.1, 0.45); ctx.stroke();
+    // peeglid (ego: hoiatus-LED)
+    for (const sd of [1, -1]) { const lit = o.mir && o.mir[sd > 0 ? 'L' : 'R'];
+      ctx.fillStyle = shade(col, 0.7); rr(wsF - 0.18, sd > 0 ? hw - 0.02 : -hw - 0.2, 0.22, 0.22, 0.05); ctx.fill();
+      if (lit) { ctx.fillStyle = lit >= 2 && !blink ? '#7a2a00' : '#ffb300'; ctx.beginPath(); ctx.arc(wsF - 0.07, sd > 0 ? hw + 0.1 : -hw - 0.1, 0.09, 0, 7); ctx.fill(); } }
+    // esituled
+    ctx.fillStyle = '#f4f1d0'; rr(hl - 0.14, hw - 0.5, 0.12, 0.34, 0.04); ctx.fill(); rr(hl - 0.14, -hw + 0.16, 0.12, 0.34, 0.04); ctx.fill();
+    // tagatuled: pidur / tagurdus
+    ctx.fillStyle = o.brake ? '#ff2a2a' : '#8a1414'; rr(-hl + 0.02, hw - 0.48, 0.12, 0.32, 0.04); ctx.fill(); rr(-hl + 0.02, -hw + 0.16, 0.12, 0.32, 0.04); ctx.fill();
+    if (o.brake) { ctx.fillStyle = 'rgba(255,40,40,.35)'; ctx.beginPath(); ctx.arc(-hl, hw - 0.32, 0.45, 0, 7); ctx.arc(-hl, -hw + 0.32, 0.45, 0, 7); ctx.fill(); }
+    if (o.rev) { ctx.fillStyle = '#ffffff'; rr(-hl + 0.02, -0.2, 0.1, 0.4, 0.03); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(-hl, -0.4); ctx.lineTo(-hl - 3, -1.4); ctx.lineTo(-hl - 3, 1.4); ctx.lineTo(-hl, 0.4); ctx.fill(); }
+    // suunatuled
+    if (o.sig && blink) { ctx.fillStyle = '#ffa400'; const sy = o.sig > 0 ? hw - 0.1 : -hw + 0.1;
+      ctx.beginPath(); ctx.arc(hl - 0.15, sy, 0.13, 0, 7); ctx.arc(-hl + 0.15, sy, 0.13, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,164,0,.3)'; ctx.beginPath(); ctx.arc(hl - 0.15, sy, 0.4, 0, 7); ctx.arc(-hl + 0.15, sy, 0.4, 0, 7); ctx.fill(); }
+    // ego: radarid tagumistes nurkades
+    if (o.ego) { ctx.fillStyle = '#0b5d63'; for (const sd of [1, -1]) { ctx.beginPath(); ctx.arc(-hl + 0.18, sd * (hw - 0.12), 0.09, 0, 7); ctx.fill(); } }
+  }
+  function drawTruck(L, Wd, col, o) {
+    const hl = L / 2, hw = Wd / 2, cab = 2.3;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-hl + 0.15, -hw - 0.15, L, Wd, 0.2); ctx.fill();
+    ctx.fillStyle = '#111'; for (const wx of [hl - 1.0, -hl + 1.2, -hl + 2.6]) for (const wy of [hw - 0.1, -hw - 0.15]) { rr(wx - 0.5, wy, 1.0, 0.25, 0.05); ctx.fill(); }
+    ctx.fillStyle = '#d9dde2'; rr(-hl, -hw, L - cab - 0.15, Wd, 0.12); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.04; ctx.stroke();   // kast
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; for (let x = -hl + 0.6; x < hl - cab - 0.2; x += 0.6) { ctx.beginPath(); ctx.moveTo(x, -hw + 0.05); ctx.lineTo(x, hw - 0.05); ctx.stroke(); }
+    ctx.fillStyle = col; rr(hl - cab, -hw + 0.05, cab, Wd - 0.1, 0.3); ctx.fill(); ctx.stroke();   // kabiin
+    ctx.fillStyle = '#1b2a36'; rr(hl - 0.55, -hw + 0.25, 0.32, Wd - 0.5, 0.06); ctx.fill();
+    ctx.fillStyle = o.brake ? '#ff2a2a' : '#8a1414'; rr(-hl, hw - 0.4, 0.1, 0.3, 0.03); ctx.fill(); rr(-hl, -hw + 0.1, 0.1, 0.3, 0.03); ctx.fill();
+  }
+  function drawVan(L, Wd, col) {
+    const hl = L / 2, hw = Wd / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-hl + 0.12, -hw - 0.12, L, Wd, 0.3); ctx.fill();
+    ctx.fillStyle = col; rr(-hl, -hw, L, Wd, 0.3); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.04; ctx.stroke();
+    ctx.fillStyle = shade(col, 1.08); rr(-hl + 0.2, -hw + 0.18, L - 1.9, Wd - 0.36, 0.15); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.15)'; for (let x = -hl + 0.7; x < hl - 1.8; x += 0.7) { ctx.beginPath(); ctx.moveTo(x, -hw + 0.25); ctx.lineTo(x, hw - 0.25); ctx.stroke(); }
+    ctx.fillStyle = '#1b2a36'; rr(hl - 1.35, -hw + 0.2, 0.42, Wd - 0.4, 0.08); ctx.fill();
+    ctx.fillStyle = '#8a1414'; rr(-hl, hw - 0.42, 0.1, 0.3, 0.03); ctx.fill(); rr(-hl, -hw + 0.12, 0.1, 0.3, 0.03); ctx.fill();
+  }
+  function drawMoto(L, col) {
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-L / 2 + 0.1, -0.32, L, 0.5, 0.2); ctx.fill();
+    ctx.fillStyle = '#111'; rr(L / 2 - 0.55, -0.09, 0.55, 0.18, 0.08); ctx.fill(); rr(-L / 2, -0.1, 0.6, 0.2, 0.08); ctx.fill();
+    ctx.fillStyle = col; rr(-L / 2 + 0.4, -0.2, L - 0.9, 0.4, 0.18); ctx.fill();
+    ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 0.06; ctx.beginPath(); ctx.moveTo(L / 2 - 0.55, -0.42); ctx.lineTo(L / 2 - 0.55, 0.42); ctx.stroke();
+    ctx.fillStyle = '#20262c'; ctx.beginPath(); ctx.ellipse(-0.05, 0, 0.28, 0.32, 0, 0, 7); ctx.fill();   // juht
+    ctx.fillStyle = '#e8e8e8'; ctx.beginPath(); ctx.arc(0.15, 0, 0.15, 0, 7); ctx.fill();                  // kiiver
+  }
+  function drawPed(phase) {
+    const sw = Math.sin(phase) * 0.22;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0.05, -0.05, 0.3, 0.38, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2b3440'; rr(sw - 0.1, 0.06, 0.25, 0.12, 0.05); ctx.fill(); rr(-sw - 0.1, -0.18, 0.25, 0.12, 0.05); ctx.fill();   // jalad
+    ctx.fillStyle = '#2f7fd1'; ctx.beginPath(); ctx.ellipse(0, 0, 0.16, 0.3, 0, 0, 7); ctx.fill();   // õlad
+    ctx.fillStyle = '#5a3c2a'; ctx.beginPath(); ctx.arc(0.02, 0, 0.11, 0, 7); ctx.fill();               // pea
+  }
+  const PAL = ['#2f5d8a', '#9aa3ad', '#a3262a', '#e9e9e6', '#1f2326', '#3f6b4b', '#c58b2b', '#5b4b8a'];
+  sim.obstacles.forEach((o, i) => place(o.x, o.y, o.psi, () => o.L > 6 ? drawVan(o.L, o.W, '#e7e7e2') : drawCar(o.L, o.W, PAL[(i * 3 + 1) % PAL.length], {})));
+  for (const t of sim.targets) {
+    const br = t._pv !== undefined && t.v < t._pv - 0.01; t._pv = t.v;
+    place(t.x, t.y, t.psi, () => {
+      if (t.kind === 'jalakäija') drawPed(tnow * 6);
+      else if (t.kind === 'mootorratas') drawMoto(t.L, '#c0392b');
+      else if (t.L > 8) drawTruck(t.L, t.W, '#2b5f8c', { brake: br });
+      else drawCar(t.L, t.W, PAL[(t.id * 5) % PAL.length], { brake: br });
+    });
+    if (t.kind !== 'auto') { ctx.fillStyle = '#fff'; ctx.font = '500 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.kind, X(t.x, t.y), Y(t.x, t.y) - (Math.max(t.W, 0.8) / 2) * sc - 8); }
+  }
+  const epsi = park ? ego.psi : Math.atan2(ego.vy, Math.max(ego.v, 1));
+  place(ego.x, ego.y, epsi, () => drawCar(P.ego.L, P.ego.W, sim.collision ? '#ff4f00' : '#f2f2ef',
+    { ego: true, mir: fn.warn, sig: ego.signal, brake: (ego.gear === 'D' && ego.ax < -0.3) || (ego.gear === 'R' && ego.ax > 0.3) || !!fn.rctb, rev: ego.gear === 'R' && ego.v < -0.05 }));
+  if (fn.interv || fn.rctb) { const q = B(0, 0); ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(q[0], q[1], 3.2 * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    ctx.fillStyle = '#ff4f00'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(fn.interv ? 'SEKKUMINE: ROOL' : 'RCTB: PIDUR', q[0], q[1] - 3.2 * sc - 8); }
   // tuvastused ja jäljed
   if ($('cDet').checked && sim.last) {
     for (const d of sim.last.dets) { const q = B(d.x, d.y); ctx.fillStyle = d.truth ? '#ffd84d' : '#ff6b6b'; ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, 7); ctx.fill(); }
