@@ -113,12 +113,14 @@ ESF & hädaroolimisfunktsioon (\textit{Emergency Steering Function}) \\
 ESP & elektrooniline stabiilsuskontroll (\textit{Electronic Stability Program}) \\
 fjp & funktsiooni juhtplokk \\
 FMCW & sagedusmoduleeritud pidev laine (\textit{Frequency-Modulated Continuous Wave}) \\
+HARA & ohu- ja riskianalüüs (\textit{Hazard Analysis and Risk Assessment}) \\
 HMI & inimese ja masina liides (\textit{Human-Machine Interface}) \\
 HSM & riistvaraline turvamoodul (\textit{Hardware Security Module}) \\
 IC & näidikuplokk (\textit{Instrument Cluster}) \\
 KF & Kalmani filter \\
 MiL & mudel ahelas (\textit{Model-in-the-Loop}) \\
 NHTSA & USA liiklusohutusamet (\textit{National Highway Traffic Safety Administration}) \\
+QM & kvaliteedijuhtimine, ohutusnõudeid ei rakendata (\textit{Quality Management}) \\
 RCCA & ristuva liikluse kokkupõrke vältimise abi (\textit{Rear Cross-Traffic Collision-Avoidance Assist}) \\
 RCTA & ristuva liikluse hoiatus tagurdamisel (\textit{Rear Cross-Traffic Alert}) \\
 RCTB & automaatpidurdus tagurdamisel (\textit{Rear Cross-Traffic Braking}) \\
@@ -142,6 +144,8 @@ Peatükkides~8--10 kirjeldatakse, mida plaaniti katsetada, kuidas katsed tehti j
 
 Simulatsiooni tegemisel kasutati tehisintellekti mudeli Claude~\cite{claude} abi.
 
+Tööjaotus on tabelis~\ref{tab:roles}. Iga liige vastutas ühe teema eest: nõuded (Mändar), topoloogia (Voksepp) ning riist- ja tarkvara (Kask). Mudelite osa tegime kolmekesi, igaüks oma osa. Katsed, aruande ja esitluse tegime ühiselt.
+
 Töö piiritlus: käsitletakse sõiduautot (kategooria M1) kahe tagumise nurgaradariga. Ultraheli-parkimisandurid, kaamerapõhine pimenurga vaade ja veokite (N2/N3) jalgratturi-pimenurgasüsteem jäävad välja, kuid nende regulatsioon on nõuete peatükis võrdluseks nimetatud.
 
 \begin{table}[H]
@@ -151,9 +155,9 @@ Töö piiritlus: käsitletakse sõiduautot (kategooria M1) kahe tagumise nurgara
 \hline
 \rowcolor{gray!18}\textbf{Liige} & \textbf{Vastutusala} \\ \hline
 
-R. Voksepp & süsteemi topoloogia ja andmeside (ptk~6), SysML-diagrammid (ptk~4), esitluse ülesehitus \\ \hline
-K-R. Mändar & nõuded, seadusandlus ja standardid~\cite{mandar2026} (ptk~2), katsete vastuvõtukriteeriumid UN R79, R151 ja NHTSA järgi \\ \hline
-K. Kask & riist- ja tarkvara ning kiibi võimekus~\cite{kask2026} (ptk~3, 7), matemaatiline mudel (ptk~5), simulaator ja katsepink, katsetused ja aruande koostamine \\ \hline
+K-R. Mändar & \textbf{Nõuded:} EL ja Eesti regulatsioon, UNECE reeglid, ISO ja SAE standardid~\cite{mandar2026}, ASIL-klass ja SOTIF-riskihinnang (ptk~2). \textbf{Mudelid:} sõiduki ja juhi mudel, katsestsenaariumid ja vastuvõtukriteeriumid UN R79, R151 ja NHTSA järgi \\ \hline
+R. Voksepp & \textbf{Topoloogia:} süsteemi komponendid, andmeside ja suhtlus teiste süsteemidega (ptk~6). \textbf{Mudelid:} SysML-mudel, olekumasin ja tegevusdiagramm (ptk~4) \\ \hline
+K. Kask & \textbf{HW/SW:} riist- ja tarkvara ning kiibi võimekus~\cite{kask2026} (ptk~3, 7). \textbf{Mudelid:} radari mõõtemudel, rühmitus ja jälgimine, funktsiooniloogika ning simulaator (ptk~5) \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -277,6 +281,65 @@ käivitustest, blokeeringu lävi & 0,5 s, 10 dB / 1 s \\ \hline
 \end{tabularx}
 \end{table}
 
+\subsection{Funktsionaalne ohutus: ASIL-klass (ISO 26262)}
+ISO 26262 järgi määratakse ohutuse terviklikkuse tase (ASIL) ohu- ja riskianalüüsiga (HARA). Iga ohu jaoks hinnatakse kolme tegurit~\cite{iso26262}:
+\begin{itemize}
+\item raskusaste S (\textit{Severity}): S0 vigastusi pole, S1 kerged, S2 rasked, S3 eluohtlikud või surmavad vigastused;
+\item esinemissagedus E (\textit{Exposure}): kui sageli on sõiduk olukorras, kus oht saab tekkida, E1 väga harva kuni E4 sageli;
+\item kontrollitavus C (\textit{Controllability}): kas juht suudab ohtu vältida, C1 lihtsalt kuni C3 raskelt või mitte üldse.
+\end{itemize}
+Tegurite kombinatsioon annab taseme QM (tavaline kvaliteedijuhtimine), A, B, C või D. D on kõige rangem.
+Grupi HARA on tabelis~\ref{tab:hara}. Ohud on sõnastatud sõiduki tasandil: mis juhtub, kui funktsioon ei tööta või töötab valesti. S-, E- ja C-väärtused on grupi hinnang standardi tabelite ja sarnaste süsteemide põhjal; tootja peaks need kinnitama sõidukikatsetega.
+
+\begin{table}[H]
+\caption{Ohu- ja riskianalüüs (HARA) ja ASIL-klassid}\label{tab:hara}
+\small
+\begin{tabularx}{\textwidth}{|l|Y|c|c|c|c|}
+\hline
+\rowcolor{gray!18}\textbf{ID} & \textbf{Oht ja olukord} & \textbf{S} & \textbf{E} & \textbf{C} & \textbf{ASIL} \\ \hline
+H1 & Põhjendamatu või liiga tugev roolimisega sekkumine maanteel ($v\ge60$~km/h), auto lahkub rajalt. Sekkumise moment on piiratud ja juht saab selle üle juhtida ($\le$~50~N, N-07). & S3 & E4 & C1 & \textbf{B} \\ \hline
+H2 & Sekkumine jääb ära, kui juht vahetab rida ja pimenurgas on auto. Juht vastutab ise peeglite kontrolli eest. & S3 & E2 & C2 & A \\ \hline
+H3 & Pimenurga hoiatus puudub või katkeb, kuigi sõiduk on tsoonis (vrd N-13). & S3 & E3 & C1 & A \\ \hline
+H4 & RCTB jätab pidurdamata, kui ristuv sõiduk on tagurdusrajal. & S2 & E3 & C2 & A \\ \hline
+H5 & Põhjendamatu RCTB-pidurdus tagurdamisel ($v\le10$~km/h). & S1 & E4 & C1 & QM \\ \hline
+H6 & Vale hoiatus (pimenurk või RCTA), sõidukit pole. & S0 & E4 & -- & QM \\ \hline
+\end{tabularx}
+\end{table}
+
+Kõige rangem on H1, seega on süsteemi \textbf{sekkuv osa ASIL~B} (nõue N-11). Hoiatavad funktsioonid ja RCTB on ASIL~A või QM, sest juht vastutab ise ümbruse kontrolli eest ja süsteem ainult abistab.
+Ohutuseesmärgid on järgmised:
+\begin{itemize}
+\item \textbf{SG1 (ASIL B):} vältida põhjendamatut või liiga tugevat sekkumist. Ohutu olek: sekkumine välja ja juhile teade. Meetmed: momendi ja külgkiirenduse piiramine, juhi ülejuhtimine, diagnostika (N-10) ning sekkumise lubamine ainult kinnitatud jälje korral (M/N = 3/5).
+\item \textbf{SG2 (ASIL A):} hoiatada pimenurgas olevast sõidukist, kuni see on tsoonis. Meetmed: jälje ennustamine katvuse lünkades ja hüsterees (v2).
+\item \textbf{SG3 (ASIL A):} pidurdada, kui ristuv sõiduk on tagurdusrajal. Meetmed: peatumisteepõhine RCTB ja piduri hoidmine, kuni rada on vaba.
+\end{itemize}
+ASIL~B tähendab riistvarale ja tarkvarale kindlaid nõudeid. Selle järgi valiti radari kiip (riistvara terviklus kuni ASIL~B) ja juhtploki kiip lockstep-tuumadega (kuni ASIL~D, ptk~3 ja 7).
+
+\subsection{Ettenähtud funktsionaalsuse ohutus: riskihinnang (ISO 21448)}
+ISO 26262 käsitleb rikkeid. ISO 21448 (SOTIF) käsitleb ohtu, mis tekib siis, kui süsteem töötab rikketa, kuid selle taju või loogika ei ole olukorraks piisav~\cite{iso21448}.
+Standard jagab olukorrad nelja alasse: teadaolevad ohutud, teadaolevad ohtlikud, tundmatud ohtlikud ja tundmatud ohutud. Eesmärk on vähendada teadaolevaid ja tundmatuid ohtlikke olukordi.
+Selleks tuvastasime käivitavad tingimused (\textit{triggering conditions}), mis võivad viia ohtliku käitumiseni. Seejärel hindasime nende riski ja kontrollisime simulatsioonikatsetega meetmete toimimist.
+Risk on hinnatud kolmeastmeliselt (madal, keskmine, kõrge) tagajärje raskuse ja esinemise tõenäosuse põhjal. Tulemused on tabelis~\ref{tab:sotif}.
+
+\begin{table}[H]
+\caption{SOTIF-riskihinnang: käivitavad tingimused, meetmed ja kontroll}\label{tab:sotif}
+\small
+\begin{tabularx}{\textwidth}{|l|Y|Y|c|Y|c|}
+\hline
+\rowcolor{gray!18}\textbf{ID} & \textbf{Käivitav tingimus} & \textbf{Meede} & \textbf{Risk enne} & \textbf{Kontroll (v2)} & \textbf{Jääkrisk} \\ \hline
+T1 & Pargitud kaubik varjab ristuvat sõidukit (tajupiirang) & aeglasem tagurdamine, teine anduritüüp või V2X; juhi teavitamine kasutusjuhendis & kõrge & TC13: 0\% kordustest läbitud & \textbf{kõrge} \\ \hline
+T2 & Möödasõidetav sõiduk läbib tsooni tagant ette & reegel möödasõidetavale objektile (tekkekoht, vanus tsoonis) & keskmine & TC06: 93\% & keskmine \\ \hline
+T3 & Pikk veok, mille lähim punkt püsib radari suhtes paigal & rühmitus, jälje ennustamine, hüsterees & keskmine & TC18: 99\% & madal \\ \hline
+T4 & Kiiresti lähenev sõiduk (suur suhteline kiirus) & ajapõhine hoiatus (TTC $\le$ 3,5~s), ulatus 70~m & keskmine & TC04: 100\% & madal \\ \hline
+T5 & Piire või sein tekitab peegeldusi ja paigalolevaid sihtmärke & paigalolevate objektide filter, rühmitus & keskmine & TC15: 100\% & madal \\ \hline
+T6 & Pori, lumi või jää kaitserauas nõrgendab signaali & blokeeringu tuvastus $\le1{,}5$~s, funktsioon välja ja teade & keskmine & TC16: 100\% & madal \\ \hline
+T7 & Ülejärgmises reas sõitev auto või viltu paigaldatud radar paigutab sihtmärgi valesse ritta & külgkauguse piir, paigaldusnurga kalibreerimine & keskmine & TC20: 100\% (paigaldusnurga viga katsetamata) & keskmine \\ \hline
+T8 & Juht usaldab süsteemi liiga palju ja ei kontrolli peegleid (ettenähtav väärkasutus) & hoiatus on abiks, mitte asendus; teade rikke korral; kasutusjuhend & keskmine & analüüs & keskmine \\ \hline
+\end{tabularx}
+\end{table}
+
+T3--T6 puhul viisid v2 parandused olukorra teadaolevast ohtlikust alast teadaolevasse ohutusse alasse. T1 jääb teadaolevaks ohtlikuks olukorraks, mida tarkvara üksi ei lahenda (ptk~9).
+Tundmatute ohtlike olukordade vähendamiseks on vaja rohkem stsenaariume, mida saab genereerida ka automaatselt~\cite{birkemeyer2023}.
 % ================================================================= 3
 \section{KOMPONENTIDE VALIK}
 \subsection{Riistvara}
@@ -627,21 +690,21 @@ Viimane on ka teadusartiklite järgi lahtine probleem~\cite{birkemeyer2023}.
 % ================================================================= 12
 \section{GRUPILIIKMETE HINNANGUD}
 \subsection{Romario Voksepp}
-Minu ülesanne oli süsteemi topoloogia ja SysML-diagrammid. Hästi läks see, et plokkdefinitsioonide ja sisemine plokkdiagramm panid kohe paika vastutuse piiri:
+Minu ülesanne oli süsteemi topoloogia ning mudelite osast SysML-mudel, olekumasin ja tegevusdiagramm. Hästi läks see, et plokkdefinitsioonide ja sisemine plokkdiagramm panid kohe paika vastutuse piiri:
 meie süsteem saadab sekkumisnõude, kuid ESP ja EPS vastutavad selle täitmise eest. Topoloogia joonistamisel sain aru, miks radarid on eraldi CAN FD siinil
 ja miks sõidukite selgroovõrk liigub Etherneti suunas. Raskem oli otsustada, millise detailsusega diagramme teha, et need oleksid loetavad, kuid kirjeldaksid süsteemi täielikult.
 Tulevikus alustaksin SysML-mudelit varem ja seoksin selle nõuetega kohe algusest, mitte töö lõpus. Kursuse käigus õppisin, kuidas autos olevad juhtplokid
 omavahel suhtlevad ja kuidas üht funktsiooni kirjeldada mitmest vaatest: struktuur, käitumine ja andmeside.
 
 \subsection{Karl-Reedik Mändar}
-Minu osa olid süsteemi nõuded, seadusandlus ja standardid. Hästi läks nõuete jagamine kolmeks tasandiks: paigaldamise kohustus, paigaldatud funktsiooni tüübikinnitus
+Minu osa olid süsteemi nõuded, seadusandlus ja standardid, sh ASIL-klassi määramine ja SOTIF-riskihinnang, ning mudelite osast sõiduki ja juhi mudel ning katsestsenaariumid. Hästi läks nõuete jagamine kolmeks tasandiks: paigaldamise kohustus, paigaldatud funktsiooni tüübikinnitus
 ja toimivuse hindamine. See tegi selgeks, et kuigi sõiduautole on kohustuslik ainult tagurdamistuvastus, peab roolimisega sekkuv süsteem läbima UN R79 katsed.
 Kõige huvitavam oli näha, et uuringutes päris autodel leitud probleemid, näiteks hoiatuse katkemine ja varjatud ristuv liiklus, tulid välja ka meie simulatsioonis.
 Paremini oleks saanud teha seda, et nõuded oleksid valmis enne katsete kavandamist, sest osa katseid tuli hiljem nõuete põhjal juurde lisada.
-Kursusel õppisin lugema UNECE reegleid ja ISO standardite kirjeldusi ning eristama kohustuslikke nõudeid tarbijatestidest.
+HARA tegemine näitas, et sama süsteemi osadel võib olla erinev ASIL: sekkumine on ASIL~B, hoiatus aga ainult ASIL~A, sest juht vastutab ise peeglite kontrolli eest. Kursusel õppisin lugema UNECE reegleid ja ISO standardite kirjeldusi ning eristama kohustuslikke nõudeid tarbijatestidest.
 
 \subsection{Karmo Kask}
-Minu osa oli süsteemi riist- ja tarkvara, matemaatiline mudel, simulaator ja katsetused. Hästi läks see, et tehnilises kirjelduses tehtud analüüs andis simulatsioonile kohe struktuuri:
+Minu osa oli süsteemi riist- ja tarkvara ning kiibi võimekus ja mudelite osast radari mõõtemudel, jälgimine, funktsiooniloogika ja simulaator. Hästi läks see, et tehnilises kirjelduses tehtud analüüs andis simulatsioonile kohe struktuuri:
 eraldi andur, funktsiooni juhtplokk ja täiturid ning mõlemad diagnostikatasemed.
 Kõige rohkem õppisin sellest, et iga katse, mis kukkus läbi, leidis kas mudeli vea või loogika puuduse, mida paberil ei paistnud.
 Näiteks pika veoki puhul ei piisa ühest peegelduspunktist ja tagurdamisel peab pidurdusloogika arvestama ka sõiduki enda liikumist.
@@ -653,6 +716,7 @@ Grupitöös koostati pimenurga jälgimise ning ristuva liikluse hoiatus- ja sekk
 Süsteemi katsetamiseks ehitati interaktiivne simulaator ja katsepink. Peamised järeldused on järgmised:
 \begin{itemize}
 \item Sõiduautole on kohustuslik ainult tagurdamisel tuvastamine (R158). Roolimisega sekkuv pimenurgaabi peab aga läbima R79 hädaroolimisfunktsiooni katsed ja radar vastama raadioseadmete nõuetele. Hoiatavate funktsioonide toimivust hinnatakse standardite ja tarbijatestidega.
+\item ISO 26262 ohuanalüüsi järgi on sekkuv osa ASIL~B, hoiatused ja RCTB ASIL~A või QM. ISO 21448 riskihinnangus leiti 8 käivitavat tingimust; v2 viis neist neli madala jääkriskini, varjestatud ristuv liiklus jäi kõrge riskiga.
 \item Radari kiip peab tegema signaalitöötluse kohapeal (umbes 0,8~GFLOP/s, 2~MB toorandmeid), sest siinile mahub ainult objektiloend. Juhtploki kiibi valikut määravad ohutus (lockstep, ASIL), turvalisus (HSM) ja liidesed.
 \item Katsed leidsid esimeses versioonis viis loogikaviga. v1 läbis 13 hinnatud katset 19-st. Pärast parandusi läbiti 17 katset vähemalt 99\% ja TC06 93\% kordustest.
 \item Varjestatud ristuv liiklus on tajupiirang (SOTIF), mida tarkvara üksi ei lahenda.
