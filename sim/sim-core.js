@@ -26,7 +26,7 @@
       sigR: 0.15, sigAzDeg: 1.5, sigV: 0.1,
       ghostRate: 0.05,        // valetuvastusi tsükli kohta (keskmine)
     },
-    trk: { gate: 3.0, confirmM: 3, confirmN: 5, delTent: 3, delConf: 6, q: 2.0 },
+    trk: { gate: 3.0, confirmM: 3, confirmN: 5, delTent: 3, delConf: 6, delSide: 20, q: 2.0 },
     fn: {
       vBsdOnKmh: 12, vBsdOffKmh: 10,
       zoneBehind: 3.0,        // m tagumisest kaitserauast taha
@@ -179,9 +179,10 @@
 
   // ------------------------------------------------------------------ jälgimine (KF, püsikiirus)
   function Tracker() { this.tracks = []; this.nextId = 1; }
-  Tracker.prototype.step = function (dets, dt) {
+  Tracker.prototype.step = function (dets, dt, gear) {
     const T = P.trk, q = T.q;
     for (const t of this.tracks) { // ennustus
+      if (P.fn.version >= 2 && gear === 'D' && t.miss > 0) t.vy = 0; // v2: mõõtmiseta ennustusel külgkiirust ei ekstrapoleerita
       t.x += t.vx * dt; t.y += t.vy * dt;
       const P_ = t.P;
       // P = F P F' + Q (eraldi x ja y teljel, 2x2)
@@ -214,7 +215,9 @@
       if (!t.confirmed && t.hist.reduce((a, b) => a + b, 0) >= T.confirmM) t.confirmed = true;
     }
     this.tracks.forEach((t, i) => { if (!tUsed.has(i)) t.miss++; });
-    this.tracks = this.tracks.filter(t => t.miss < (t.confirmed ? T.delConf : T.delTent));
+    // v2: sõiduki kõrval (rearadari vaatevälja eesserv) ennustatakse kinnitatud jälge kuni 1 s (katvuse auk tsooni esiosas)
+    const coast = (t) => P.fn.version >= 2 && gear === 'D' && t.x > -P.ego.L / 2 && Math.abs(t.y) < 5 ? T.delSide : T.delConf;
+    this.tracks = this.tracks.filter(t => t.miss < (t.confirmed ? coast(t) : T.delTent));
     dets.forEach((d, j) => {
       if (used.has(j)) return;
       // kui samal küljel on lähedal olemasolev kinnitatud jälg (peegelduspunkt hüppas), päritakse tekkekoht
@@ -270,7 +273,9 @@
         const side = tr.y > 0 ? 'L' : 'R', sg = tr.y > 0 ? 1 : -1, lat = sg * tr.y - W / 2;
         const vAbs = Math.hypot(tr.vx + ego.v, tr.vy);
         if (vAbs < F.statSuppress) continue;              // paigalolev objekt
-        let inZone = tr.x >= xr - F.zoneBehind && tr.x <= F.zoneFrontX && lat >= F.zoneLatMin && lat <= F.zoneLatMax;
+        // v2: hüsterees -- kui samal küljel juba hoiatati, on tsoon 0,5 m laiem ja pikem (hoiatus ei katke tsooni serval)
+        const hy = (F.version >= 2 && this.prevWarn && this.prevWarn[side] >= 1) ? 0.5 : 0;
+        let inZone = tr.x >= xr - F.zoneBehind - hy && tr.x <= F.zoneFrontX + hy && lat >= F.zoneLatMin - hy && lat <= F.zoneLatMax + 2 * hy;
         if (inZone && tr.vx < F.overtakeSuppress) inZone = false; // ego sõidab objektist mööda
         if (inZone && F.version >= 2 && tr.age < F.minAgeZone) inZone = false; // v2: kiiruse hinnang peab olema koondunud
         if (inZone && F.version >= 2 && tr.birthX > xr - 1.0 && tr.vx <= 1.5) inZone = false; // v2: eestpoolt tulnud (möödasõidetav) objekt
@@ -294,6 +299,14 @@
         }
       }
     }
+    if (F.version >= 2 && this.state === ST.BSD) { // v2: hoiatust hoitakse veel 0,3 s pärast tingimuse kadumist
+      this.holdT = this.holdT || { L: -1, R: -1 };
+      for (const sd of ['L', 'R']) {
+        if (this.warn[sd] >= 1) this.holdT[sd] = t;
+        else if (this.holdT[sd] >= 0 && t - this.holdT[sd] <= 0.3) this.warn[sd] = 1;
+      }
+    }
+    this.prevWarn = Object.assign({}, this.warn);
     if (this.interv) {
       const v2 = F.version >= 2;
       // v1: kestus fikseeritud, aeglustus 1 m/s²; v2: hoitakse kuni tsoon on vaba, aeglustust ei ole
@@ -365,7 +378,7 @@
     let ax = 0, yT = ego.laneY, sig = 0;
     if (this.manual) return this.manual;
     // stsenaariumi skript: rajavahetus
-    if (d.lc && t >= d.lc.t) { yT = ego.laneY + d.lc.dy; if (d.lc.signal) sig = Math.sign(d.lc.dy); }
+    if (d.lc && t >= d.lc.t) { yT = (d.y || 0) + d.lc.dy; if (d.lc.signal) sig = Math.sign(d.lc.dy); }
     if (d.signalAt !== undefined && t >= d.signalAt) sig = d.signalSide || 1;
     if (ego.gear === 'R') { // tagurdamine: kiirendus kuni sihtkiiruseni, peatus sihtkohas
       const vT = (d.revKmh || 5.4) * kmh, start = d.revStart || 0.5;
@@ -390,7 +403,7 @@
     if (!this.faults.commR) rx.R = radarScan(this, -1);
     const dets = cluster([].concat(rx.L ? rx.L.dets : [], rx.R ? rx.R.dets : []));
     // 2) jälgimine
-    const tracks = this.trk.step(dets, dt);
+    const tracks = this.trk.step(dets, dt, this.ego.gear);
     // 3) funktsioon
     const fo = this.fn.step(this, tracks, rx);
     const anyWarn = this.fn.warn.L || this.fn.warn.R || this.fn.rcta.L || this.fn.rcta.R;
@@ -403,6 +416,8 @@
     if (typeof fo.req.ax === 'number') ax = Math.min(ax, fo.req.ax);
     if (fo.req.ax === 'rctb') ax = clamp(-ego.v * 20, -P.fn.rctbDecel, P.fn.rctbDecel); // pidurdab tagurdamise
     // külgdünaamika (PD rajavalik) — ainult edasisõidul
+    // sõiduraja viide (kaamera): kui sõiduk on üle rea joone, on uus rida võrdlusrida
+    if (ego.gear === 'D' && Math.abs(ego.y - ego.laneY) > LANE / 2 && !this.fn.interv) ego.laneY += Math.sign(ego.y - ego.laneY) * LANE;
     if (ego.gear === 'D' && ego.v > 1) {
       const ay = clamp(1.2 * (yT - ego.y) - 2.0 * ego.vy, -ayMax, ayMax);
       ego.vy += ay * dt; ego.y += ego.vy * dt;
@@ -449,6 +464,24 @@
   // Maantee: ego oma sõidurea keskel (y=0), rea laius 3,5 m; x ettepoole, y vasakule.
   // Parkla: ego nina +y suunas (psi=90°), tagurdab -y suunas sõiduteele, ristuv liiklus x-teljel.
   const LANE = 3.5;
+  // UN R79 ESF: sekkumine, kokkupõrget ei ole, sõiduk ei lahku algselt sõidurajalt (külg <= rea joon)
+  function laneJudge(s) {
+    const lim = LANE / 2 - P.ego.W / 2, iv = s.log.findIndex(r => r.interv);
+    const maxY = Math.max(...s.log.map(r => Math.abs(r.egoY)));
+    const warnAtStart = iv >= 0 && s.log[iv].wL >= 1;
+    return { pass: iv >= 0 && !s.collision && maxY <= lim + 1e-9 && warnAtStart, lat: maxY };
+  }
+  // R151 põhimõte: hoiatus ei katke, kuni sihtmärk on tsoonis
+  function contJudge(s, side) {
+    const entry = s.log.findIndex(r => r['z' + side] && r.state === 'BSD_AKTIIVNE');
+    if (entry < 0) return { pass: false, lat: null };
+    let gap = 0, maxGap = 0, drops = 0;
+    for (let i = entry + 6; i < s.log.length; i++) {
+      const r = s.log[i];
+      if (r['z' + side] && !r['w' + side]) { gap += P.dt; if (gap === P.dt) drops++; maxGap = Math.max(maxGap, gap); } else gap = 0;
+    }
+    return { pass: drops === 0, lat: maxGap };
+  }
   function zoneJudge(s, side) {
     const other = side === 'L' ? 'R' : 'L';
     const entry = s.log.find(r => r['z' + side] && r.state === 'BSD_AKTIIVNE');
@@ -489,8 +522,8 @@
       judge: (s) => ({ pass: !s.log.some(r => r.wL || r.wR) && s.log.slice(-1)[0].state === 'OOTEL', lat: null }) },
     { id: 'TC08', grp: 'Sekkumine', name: 'Tähelepanematu rajavahetus, sekkumine SEES', T: 10,
       ego: { vKmh: 100, lc: { t: 4.0, dy: LANE, signal: false } }, targets: [{ x: -12, y: LANE, vKmh: 105, jv: 1 }], interv: true,
-      req: 'N-07', expect: 'Sekkumine käivitub, kokkupõrget ei toimu',
-      judge: (s) => ({ pass: s.log.some(r => r.interv) && !s.collision, lat: null }) },
+      req: 'N-07', expect: 'Sekkumine käivitub, kokkupõrget ei toimu, sõiduk ei lahku algselt sõidurajalt (UN R79 ESF)',
+      judge: (s) => laneJudge(s) },
     { id: 'TC09', grp: 'Sekkumine', name: 'Sama, sekkumine VÄLJAS (võrdlus)', T: 10, ref: true,
       ego: { vKmh: 100, lc: { t: 4.0, dy: LANE, signal: false } }, targets: [{ x: -12, y: LANE, vKmh: 105, jv: 1 }], interv: false,
       req: '—', expect: 'Võrdluskatse: hoiatus on, kuid juht ei reageeri',
@@ -533,6 +566,18 @@
       ego: { vKmh: 80 }, targets: [], faults: { commR: true },
       req: 'N-10', expect: 'Rike tuvastatakse hiljemalt 0,8 s pärast käivitust (käivitustest 0,5 s + side ajalõpp 0,3 s)',
       judge: (s) => { const f = s.log.find(r => r.state === 'RIKE'); return { pass: !!f && f.t <= 0.5 + 0.3 + 1e-9, lat: f ? f.t : null }; } },
+    { id: 'TC18', grp: 'BSD', name: 'Aeglaselt mööduv auto (Δv = +3 km/h), hoiatuse katkematus', T: 16,
+      ego: { vKmh: 80 }, targets: [{ x: -10, y: LANE, vKmh: 83, jv: 1 }],
+      req: 'N-13', expect: 'Hoiatus ei katke, kuni sõiduk on tsoonis (UN R151 põhimõte)',
+      judge: (s) => contJudge(s, 'L') },
+    { id: 'TC19', grp: 'Sekkumine', name: 'NHTSA BSI: rajavahetus suunatulega, 72,4 km/h', T: 10,
+      ego: { vKmh: 72.4, lc: { t: 4.0, dy: LANE, signal: true } }, targets: [{ x: -12, y: LANE, vKmh: 77.4, jv: 1 }], interv: true,
+      req: 'N-07', expect: 'Sekkumine ka sisselülitatud suunatulega; kokkupõrget ei ole, rajalt ei lahku',
+      judge: (s) => laneJudge(s) },
+    { id: 'TC20', grp: 'Sekkumine', name: 'NHTSA BSI valepositiivne: auto ülejärgmises reas', T: 10,
+      ego: { vKmh: 72.4, lc: { t: 4.0, dy: LANE, signal: true } }, targets: [{ x: -8, y: 2 * LANE, vKmh: 77.4, jv: 1 }], interv: true,
+      req: 'N-06, N-07', expect: 'Sekkumist ei ole, rajavahetus õnnestub',
+      judge: (s) => ({ pass: !s.log.some(r => r.interv) && !s.collision && s.log[s.log.length - 1].egoY > LANE - 0.3, lat: null }) },
   ];
 
   function runScenario(scn, opts) {

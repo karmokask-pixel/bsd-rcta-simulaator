@@ -11,7 +11,7 @@ sekkumine (EPS/ESP, RCTB) ja diagnostika.
 ## Kasutamine
 
 **Interaktiivne simulaator:** ava `index.html` brauseris (internetti pole vaja).
-Vali stsenaarium TC01–TC17 või vaba sõit (nooleklahvid, Q/E suunatuli, parklas ↓ tagurdus).
+Vali stsenaarium TC01–TC20 või vaba sõit (nooleklahvid, Q/E suunatuli, parklas ↓ tagurdus).
 Lehe lõpus olev katsepink käivitab kõik katsed tarkvaraversioonidega v1 ja v2.
 
 **Katsepink käsurealt** (Node.js 18+):

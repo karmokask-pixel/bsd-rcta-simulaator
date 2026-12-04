@@ -28,6 +28,7 @@
    "confirmN": 5,
    "delTent": 3,
    "delConf": 6,
+   "delSide": 20,
    "q": 2
   },
   "fn": {
@@ -185,11 +186,11 @@
    "rctbRate": 0,
    "lat": null,
    "ttc": {
-    "mean": 3.4705414586005854,
-    "min": 3.1822781191837017,
+    "mean": 3.471348807056673,
+    "min": 3.3358137691825824,
     "max": 3.499290367720694,
-    "p05": 3.438680871096488,
-    "p50": 3.4756135210960295
+    "p05": 3.4437555570545504,
+    "p50": 3.474196320604079
    },
    "minDist": {
     "mean": 1.6750000000000012,
@@ -276,14 +277,20 @@
    "grp": "Sekkumine",
    "name": "Tähelepanematu rajavahetus, sekkumine SEES",
    "req": "N-07",
-   "expect": "Sekkumine käivitub, kokkupõrget ei toimu",
+   "expect": "Sekkumine käivitub, kokkupõrget ei toimu, sõiduk ei lahku algselt sõidurajalt (UN R79 ESF)",
    "ref": false,
    "passRate": 1,
    "collRate": 0,
    "warnRate": 1,
    "intervRate": 1,
    "rctbRate": 0,
-   "lat": null,
+   "lat": {
+    "mean": 0.6063827352947441,
+    "min": 0.6063827352947441,
+    "max": 0.6063827352947441,
+    "p05": 0.6063827352947441,
+    "p50": 0.6063827352947441
+   },
    "ttc": {
     "mean": 2.7152158075232258,
     "min": 1.6197855535134982,
@@ -292,10 +299,10 @@
     "p50": 2.6733265259054457
    },
    "minDist": {
-    "mean": 1.0817313986154067,
-    "min": 0.4226185303918217,
+    "mean": 1.1188662213245417,
+    "min": 1.067438859257949,
     "max": 1.363947689533182,
-    "p05": 0.6829856499658467,
+    "p05": 1.067438859257949,
     "p50": 1.0709564416471833
    }
   },
@@ -550,6 +557,102 @@
    },
    "ttc": null,
    "minDist": null
+  },
+  {
+   "id": "TC18",
+   "grp": "BSD",
+   "name": "Aeglaselt mööduv auto (Δv = +3 km/h), hoiatuse katkematus",
+   "req": "N-13",
+   "expect": "Hoiatus ei katke, kuni sõiduk on tsoonis (UN R151 põhimõte)",
+   "ref": false,
+   "passRate": 0.99,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": 0.0005,
+    "min": 0,
+    "max": 0.05,
+    "p05": 0,
+    "p50": 0
+   },
+   "ttc": {
+    "mean": 2.7452065913209123,
+    "min": 1.3874088478355093,
+    "max": 3.487157540127941,
+    "p05": 1.6128004817076524,
+    "p50": 2.8555191188543243
+   },
+   "minDist": {
+    "mean": 1.6750000000000012,
+    "min": 1.675,
+    "max": 1.675,
+    "p05": 1.675,
+    "p50": 1.675
+   }
+  },
+  {
+   "id": "TC19",
+   "grp": "Sekkumine",
+   "name": "NHTSA BSI: rajavahetus suunatulega, 72,4 km/h",
+   "req": "N-07",
+   "expect": "Sekkumine ka sisselülitatud suunatulega; kokkupõrget ei ole, rajalt ei lahku",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 1,
+   "rctbRate": 0,
+   "lat": {
+    "mean": 0.6063827352947441,
+    "min": 0.6063827352947441,
+    "max": 0.6063827352947441,
+    "p05": 0.6063827352947441,
+    "p50": 0.6063827352947441
+   },
+   "ttc": {
+    "mean": 2.715215807523232,
+    "min": 1.619785553513502,
+    "max": 3.49623187378757,
+    "p05": 1.9273857827392455,
+    "p50": 2.673326525905428
+   },
+   "minDist": {
+    "mean": 1.1150408096851696,
+    "min": 1.066001439826125,
+    "max": 1.357075499625074,
+    "p05": 1.066001439826125,
+    "p50": 1.067717977861642
+   }
+  },
+  {
+   "id": "TC20",
+   "grp": "Sekkumine",
+   "name": "NHTSA BSI valepositiivne: auto ülejärgmises reas",
+   "req": "N-06, N-07",
+   "expect": "Sekkumist ei ole, rajavahetus õnnestub",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 0.95,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": {
+    "mean": 0,
+    "min": 0,
+    "max": 0,
+    "p05": 0,
+    "p50": 0
+   },
+   "minDist": {
+    "mean": 1.7344768259142709,
+    "min": 1.6832683669989494,
+    "max": 1.9359467272399515,
+    "p05": 1.6832683669989494,
+    "p50": 1.7038289782513456
+   }
   }
  ]
 }
