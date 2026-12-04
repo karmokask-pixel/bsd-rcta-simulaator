@@ -35,3 +35,4 @@ Pärast `sim/sim-core.js` või `sim/page.html` muutmist käivita `python3 build.
 | `sim/experiments.js` | lisakatsed (CVW, varjestus, tuvastustõenäosus) |
 | `sim/plots.py` | graafikud |
 | `tulemused/` | aruandes kasutatud katsetulemused |
+| `aruanne/` | grupitöö aruanne (PDF) ja LaTeX-lähtekood (`latexmk -xelatex aruanne.tex`) |
