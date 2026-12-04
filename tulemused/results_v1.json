@@ -1,0 +1,555 @@
+{
+ "N": 100,
+ "version": 1,
+ "params": {
+  "dt": 0.05,
+  "ego": {
+   "L": 4.7,
+   "W": 1.85
+  },
+  "radar": {
+   "mountX": -2.2,
+   "mountY": 0.8250000000000001,
+   "boresightDeg": 135,
+   "fovDeg": 75,
+   "rMin": 0.3,
+   "rMax": 80,
+   "snr0": 76.8,
+   "pfa": 0.000001,
+   "thrDb": 13,
+   "sigR": 0.15,
+   "sigAzDeg": 1.5,
+   "sigV": 0.1,
+   "ghostRate": 0.05
+  },
+  "trk": {
+   "gate": 3,
+   "confirmM": 3,
+   "confirmN": 5,
+   "delTent": 3,
+   "delConf": 6,
+   "q": 2
+  },
+  "fn": {
+   "vBsdOnKmh": 12,
+   "vBsdOffKmh": 10,
+   "zoneBehind": 3,
+   "zoneFrontX": 0.9,
+   "zoneLatMin": 0.5,
+   "zoneLatMax": 3,
+   "cvwTtc": 3.5,
+   "cvwRange": 70,
+   "cvwLatMax": 4.5,
+   "overtakeSuppress": -1.5,
+   "statSuppress": 2,
+   "lcIntentVy": 0.3,
+   "intervVmin": 60,
+   "intervVmax": 140,
+   "intervAyMax": 3,
+   "intervDur": 2.5,
+   "rctaVmaxKmh": 10,
+   "rctaTtc": 3,
+   "rctaVtMin": 1,
+   "rctaLatRange": 30,
+   "rctaBehind": 8,
+   "rctbTtc": 1.2,
+   "rctbDecel": 6,
+   "rctbHold": 2,
+   "rctaTtcV2": 3.5,
+   "rctbMargin": 0.5,
+   "brakeLatency": 0.2,
+   "blockThrDb": 10,
+   "blockTime": 1,
+   "commTimeout": 0.3,
+   "initTime": 0.5,
+   "version": 1,
+   "minAge": 6,
+   "minAgeZone": 4,
+   "cvwLatMaxV2": 4
+  }
+ },
+ "cases": [
+  {
+   "id": "TC01",
+   "grp": "BSD",
+   "name": "Sõiduk vasakus pimenurgas",
+   "req": "N-03",
+   "expect": "Vasak hoiatus L1 hiljemalt 300 ms pärast tsooni sisenemist; paremat hoiatust ei ole",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": -2.6624999999999996,
+    "min": -3.5500000000000003,
+    "max": -1.85,
+    "p05": -3.35,
+    "p50": -2.65
+   },
+   "ttc": {
+    "mean": 2.715215807523206,
+    "min": 1.619785553513482,
+    "max": 3.496231873787549,
+    "p05": 1.927385782739241,
+    "p50": 2.673326525905429
+   },
+   "minDist": {
+    "mean": 1.6951569356560123,
+    "min": 1.675,
+    "max": 1.942420495677522,
+    "p05": 1.675,
+    "p50": 1.675
+   }
+  },
+  {
+   "id": "TC02",
+   "grp": "BSD",
+   "name": "Pimenurk + suunatuli vasakule",
+   "req": "N-04",
+   "expect": "Suunatule sisselülitamisel tõuseb hoiatus tasemele L2 ≤ 200 ms",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": 0.15000000000000036,
+    "min": 0.15000000000000036,
+    "max": 0.15000000000000036,
+    "p05": 0.15000000000000036,
+    "p50": 0.15000000000000036
+   },
+   "ttc": {
+    "mean": 2.715215807523206,
+    "min": 1.619785553513482,
+    "max": 3.496231873787549,
+    "p05": 1.927385782739241,
+    "p50": 2.673326525905429
+   },
+   "minDist": {
+    "mean": 1.6951569356560123,
+    "min": 1.675,
+    "max": 1.942420495677522,
+    "p05": 1.675,
+    "p50": 1.675
+   }
+  },
+  {
+   "id": "TC03",
+   "grp": "BSD",
+   "name": "Sõiduk paremas pimenurgas",
+   "req": "N-03",
+   "expect": "Parem hoiatus L1 hiljemalt 300 ms pärast tsooni sisenemist; vasakut hoiatust ei ole",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": -2.6724999999999994,
+    "min": -3.5,
+    "max": -1.85,
+    "p05": -3.4,
+    "p50": -2.65
+   },
+   "ttc": {
+    "mean": 2.7261535883898707,
+    "min": 1.7192177799044916,
+    "max": 3.4981212372138626,
+    "p05": 1.9859625015663458,
+    "p50": 2.7149137808176484
+   },
+   "minDist": {
+    "mean": 1.6951569356560123,
+    "min": 1.675,
+    "max": 1.942420495677522,
+    "p05": 1.675,
+    "p50": 1.675
+   }
+  },
+  {
+   "id": "TC04",
+   "grp": "BSD",
+   "name": "Kiiresti lähenev sõiduk (Δv = +25 km/h)",
+   "req": "N-05",
+   "expect": "Hoiatus enne, kui sõiduk jõuab pimenurga tsooni (TTC ≥ 2,0 s)",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": {
+    "mean": 3.472436600844367,
+    "min": 3.3717923435618316,
+    "max": 3.499290367720694,
+    "p05": 3.438680871096488,
+    "p50": 3.4756135210960295
+   },
+   "minDist": {
+    "mean": 1.6750000000000012,
+    "min": 1.675,
+    "max": 1.675,
+    "p05": 1.675,
+    "p50": 1.675
+   }
+  },
+  {
+   "id": "TC05",
+   "grp": "BSD",
+   "name": "Sõiduk ülejärgmises reas (7 m)",
+   "req": "N-06",
+   "expect": "Hoiatust ei ole (valehoiatuse kontroll)",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 0,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": null,
+   "minDist": {
+    "mean": 5.175000000000007,
+    "min": 5.175,
+    "max": 5.175,
+    "p05": 5.175,
+    "p50": 5.175
+   }
+  },
+  {
+   "id": "TC06",
+   "grp": "BSD",
+   "name": "Ego sõidab aeglasemast veokist mööda",
+   "req": "N-06",
+   "expect": "Möödasõidetav veok ei tekita hoiatust",
+   "ref": false,
+   "passRate": 0.12,
+   "collRate": 0,
+   "warnRate": 0.88,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": {
+    "mean": 0.0867649562232134,
+    "min": 0,
+    "max": 3.9520914338805535,
+    "p05": 0,
+    "p50": 0
+   },
+   "minDist": {
+    "mean": 1.3250000000000015,
+    "min": 1.325,
+    "max": 1.325,
+    "p05": 1.325,
+    "p50": 1.325
+   }
+  },
+  {
+   "id": "TC07",
+   "grp": "BSD",
+   "name": "Madal kiirus (8 km/h)",
+   "req": "N-02",
+   "expect": "Süsteem ootel, hoiatust ei ole",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 0,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": null,
+   "minDist": {
+    "mean": 1.6750000000000012,
+    "min": 1.675,
+    "max": 1.675,
+    "p05": 1.675,
+    "p50": 1.675
+   }
+  },
+  {
+   "id": "TC08",
+   "grp": "Sekkumine",
+   "name": "Tähelepanematu rajavahetus, sekkumine SEES",
+   "req": "N-07",
+   "expect": "Sekkumine käivitub, kokkupõrget ei toimu",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 1,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": {
+    "mean": 2.7152158075232258,
+    "min": 1.6197855535134982,
+    "max": 3.496231873787562,
+    "p05": 1.9273857827392376,
+    "p50": 2.6733265259054457
+   },
+   "minDist": {
+    "mean": 1.0595098729863053,
+    "min": 0.8081824058022665,
+    "max": 1.1700712071486747,
+    "p05": 0.8887154402873259,
+    "p50": 1.0673446766539891
+   }
+  },
+  {
+   "id": "TC09",
+   "grp": "Sekkumine",
+   "name": "Sama, sekkumine VÄLJAS (võrdlus)",
+   "req": "—",
+   "expect": "Võrdluskatse: hoiatus on, kuid juht ei reageeri",
+   "ref": true,
+   "passRate": null,
+   "collRate": 1,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": {
+    "mean": 2.7152158075232258,
+    "min": 1.6197855535134982,
+    "max": 3.496231873787562,
+    "p05": 1.9273857827392376,
+    "p50": 2.6733265259054457
+   },
+   "minDist": {
+    "mean": 0,
+    "min": 0,
+    "max": 0,
+    "p05": 0,
+    "p50": 0
+   }
+  },
+  {
+   "id": "TC10",
+   "grp": "BSD",
+   "name": "Mootorratas vasakus pimenurgas",
+   "req": "N-03",
+   "expect": "Vasak hoiatus L1 hiljemalt 300 ms pärast tsooni sisenemist",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": -3.3149999999999995,
+    "min": -4.5,
+    "max": -2.55,
+    "p05": -3.9000000000000004,
+    "p50": -3.3000000000000003
+   },
+   "ttc": {
+    "mean": 3.2255434235639564,
+    "min": 2.270125017590675,
+    "max": 3.4994652921848086,
+    "p05": 2.582873022076587,
+    "p50": 3.3206332041398947
+   },
+   "minDist": {
+    "mean": 1.6102680869783783,
+    "min": 1.3750000000000002,
+    "max": 2.5382404264985943,
+    "p05": 1.3750000000000002,
+    "p50": 1.4234412831580925
+   }
+  },
+  {
+   "id": "TC11",
+   "grp": "RCTA",
+   "name": "Ristuv auto vasakult, reageeriv juht",
+   "req": "N-08",
+   "expect": "Hoiatus TTC ≥ 2,0 s; juht peatub, kokkupõrget ei toimu",
+   "ref": false,
+   "passRate": 0.73,
+   "collRate": 0.27,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": {
+    "mean": 2.9378688997910998,
+    "min": 2.6450600597199316,
+    "max": 2.999970940978594,
+    "p05": 2.7572056045897706,
+    "p50": 2.956025263533585
+   },
+   "minDist": {
+    "mean": 0.45983347901578364,
+    "min": 0,
+    "max": 1.076706540969682,
+    "p05": 0,
+    "p50": 0.41572039523208026
+   }
+  },
+  {
+   "id": "TC12",
+   "grp": "RCTA",
+   "name": "Ristuv auto vasakult, juht ei reageeri, RCTB",
+   "req": "N-09",
+   "expect": "Automaatpidurdus peatab sõiduki, kokkupõrget ei toimu",
+   "ref": false,
+   "passRate": 0.21,
+   "collRate": 0.79,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 1,
+   "lat": null,
+   "ttc": {
+    "mean": 2.9378688997910998,
+    "min": 2.6450600597199316,
+    "max": 2.999970940978594,
+    "p05": 2.7572056045897706,
+    "p50": 2.956025263533585
+   },
+   "minDist": {
+    "mean": 0.037323819093732086,
+    "min": 0,
+    "max": 0.45453299264037805,
+    "p05": 0,
+    "p50": 0
+   }
+  },
+  {
+   "id": "TC13",
+   "grp": "RCTA",
+   "name": "Ristuv auto kaubiku varjus, RCTB",
+   "req": "N-08, N-09",
+   "expect": "SOTIF-katse: hoiatus ja pidurdus vaatamata varjestusele",
+   "ref": false,
+   "passRate": 0,
+   "collRate": 1,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 1,
+   "lat": null,
+   "ttc": {
+    "mean": 1.2123336507971332,
+    "min": 0.25356424706807723,
+    "max": 2.795972604671588,
+    "p05": 0.3690012585906763,
+    "p50": 1.1307759751152768
+   },
+   "minDist": {
+    "mean": 0,
+    "min": 0,
+    "max": 0,
+    "p05": 0,
+    "p50": 0
+   }
+  },
+  {
+   "id": "TC14",
+   "grp": "RCTA",
+   "name": "Jalakäija paremalt (5 km/h)",
+   "req": "N-08",
+   "expect": "Hoiatus parema poole kohta enne ristumist",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 1,
+   "intervRate": 0,
+   "rctbRate": 1,
+   "lat": null,
+   "ttc": {
+    "mean": 2.1766637499100367,
+    "min": 1.301923371799193,
+    "max": 2.9777612215392164,
+    "p05": 1.5496628014140112,
+    "p50": 2.1387648069161447
+   },
+   "minDist": {
+    "mean": 1.0552510085589148,
+    "min": 0.28824775243343553,
+    "max": 1.721292000000001,
+    "p05": 0.4971632625223939,
+    "p50": 1.054468902535981
+   }
+  },
+  {
+   "id": "TC15",
+   "grp": "RCTA",
+   "name": "Auto sõidab ego tagant eemale",
+   "req": "N-06",
+   "expect": "Hoiatust ei ole",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 0,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": null,
+   "ttc": null,
+   "minDist": {
+    "mean": 2.299037800625513,
+    "min": 2.281377886386536,
+    "max": 2.3000000000000003,
+    "p05": 2.2927481536635166,
+    "p50": 2.3000000000000003
+   }
+  },
+  {
+   "id": "TC16",
+   "grp": "Diagnostika",
+   "name": "Vasak radar blokeeritud (vesi, 20 dB)",
+   "req": "N-10",
+   "expect": "Rike tuvastatakse ≤ 1,5 s, juhti teavitatakse, hoiatused välja",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 0.84,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": 1,
+    "min": 1,
+    "max": 1,
+    "p05": 1,
+    "p50": 1
+   },
+   "ttc": {
+    "mean": 2.5232345268008993,
+    "min": 1.4462205171182232,
+    "max": 3.4996325400656247,
+    "p05": 1.649644835619905,
+    "p50": 2.4461202726729434
+   },
+   "minDist": {
+    "mean": 2.1708339261033043,
+    "min": 1.675,
+    "max": 3.849536820938675,
+    "p05": 1.675,
+    "p50": 1.7748779597592208
+   }
+  },
+  {
+   "id": "TC17",
+   "grp": "Diagnostika",
+   "name": "Parema radari andmeside katkeb",
+   "req": "N-10",
+   "expect": "Rike tuvastatakse hiljemalt 0,8 s pärast käivitust (käivitustest 0,5 s + side ajalõpp 0,3 s)",
+   "ref": false,
+   "passRate": 1,
+   "collRate": 0,
+   "warnRate": 0,
+   "intervRate": 0,
+   "rctbRate": 0,
+   "lat": {
+    "mean": 0.600000000000001,
+    "min": 0.6,
+    "max": 0.6,
+    "p05": 0.6,
+    "p50": 0.6
+   },
+   "ttc": null,
+   "minDist": null
+  }
+ ]
+}

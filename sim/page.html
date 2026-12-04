@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSD/RCTA simulaator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: insener-katsepink, täpne ja rahulik
+   IDEA: sõiduki diagnostikastendi ekraan — ülaltvaade, HMI-paneel ja logi
+   PICTURE: suur ülaltvaade radarite vaateväljade, tsoonide, tuvastuste ja jälgedega
+   COLOUR+TYPE: alumiinium #e9eaec, must, oranž #ff4f00 hoiatusena; öö #141517; Geist
+   LAYOUT: vaade + HMI ülal, juhtnupud all, katsetabel lõpus */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#121315,#e8e9eb);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#1f7a4d,#3fbf7f);--road:light-dark(#3b3e43,#24262a);--warn2:#ffb300}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:22px;margin:0 0 10px;font-weight:600}
+.mut{color:var(--mut)}.mono{font-family:"Geist Mono",ui-monospace,monospace}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;max-width:1400px;margin:0 auto}
+.view{position:relative;background:var(--road);border-radius:12px;min-height:460px;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.hmi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.mirrors{display:flex;justify-content:space-between;gap:10px}
+.mir{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.led{width:34px;height:34px;margin:6px auto;border-radius:50%;background:light-dark(#d4d6da,#2c2f33);display:grid;place-items:center;font-weight:600;color:#fff}
+.led.l1{background:var(--warn2)}.led.l2{background:var(--acc);animation:bl .4s steps(2) infinite}.led.l3{background:var(--acc);box-shadow:0 0 0 4px #ff4f0055}
+@keyframes bl{50%{opacity:.25}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px}.kv b{font-weight:500;text-align:right}
+.states{display:flex;flex-wrap:wrap;gap:5px}.st{font-size:12px;padding:3px 7px;border-radius:5px;border:1px solid var(--line);color:var(--mut)}
+.st.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.st.on.f{background:var(--acc);border-color:var(--acc)}
+.msg{min-height:40px;font-size:13px;border-radius:8px;padding:8px;background:light-dark(#fff,#111214);border:1px dashed var(--line)}
+.msg.err{border:1px solid var(--acc);color:var(--acc)}
+@media(max-width:860px){.top{grid-template-columns:1fr}.view{min-height:380px}}
+</style>
+<section class="band">
+  <div style="max-width:1400px;margin:0 auto 14px">
+    <h1>Pimenurga ja ristuva liikluse süsteemi simulaator</h1>
+    <div class="mut">Grupitöö katsealune mudel: kaks tagumist nurgaradarit → rühmitus ja jälgimine → funktsiooniloogika → HMI, EPS/ESP. R. Voksepp, A. O. Maasik, K-R. Mändar, K. Kask · TTK TAT439</div>
+  </div>
+  <div class="top">
+    <div class="view" id="view"><canvas id="cv" aria-label="Ülaltvaade simulatsioonist"></canvas></div>
+    <aside class="hmi" aria-live="polite">
+      <div class="mirrors">
+        <div class="mir"><div class="mut" style="font-size:13px">Vasak peegel</div><div class="led" id="ledL"></div><div class="mono" id="rctaL" style="font-size:12px">&nbsp;</div></div>
+        <div class="mir"><div class="mut" style="font-size:13px">Parem peegel</div><div class="led" id="ledR"></div><div class="mono" id="rctaR" style="font-size:12px">&nbsp;</div></div>
+      </div>
+      <div class="states" id="states"></div>
+      <div class="kv mono" id="kv"></div>
+      <div class="msg" id="msg">Teated juhile</div>
+      <canvas id="tl" style="width:100%;height:110px" aria-label="Ajajoon: TTC ja hoiatused"></canvas>
+    </aside>
+  </div>
+</section>
+
+<style>
+.ctl{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl label{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.ctl input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.ctl select{max-width:100%}
+.desc{max-width:1400px;margin:12px auto 0;font-size:15px}
+.keys{font-size:13px;color:var(--mut);max-width:1400px;margin:8px auto 0}
+kbd{font-family:"Geist Mono",monospace;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="ctl">
+    <select id="scn" aria-label="Stsenaarium"></select>
+    <button class="pri" id="play">▶ Käivita</button>
+    <button id="stepB">Samm</button>
+    <button id="reset">Algusesse</button>
+    <select id="spd" aria-label="Kiirus"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <label><input type="checkbox" id="cSys" checked> Süsteem sees</label>
+    <label><input type="checkbox" id="cInt" checked> Sekkumine</label>
+    <label><input type="checkbox" id="cRctb" checked> RCTB</label>
+    <label><input type="checkbox" id="cV2" checked> Tarkvara v2</label>
+    <label><input type="checkbox" id="cBlk"> Vasak radar blokeeritud</label>
+    <label><input type="checkbox" id="cCom"> Parem radar: side katkeb</label>
+    <label><input type="checkbox" id="cDet" checked> Tuvastused</label>
+  </div>
+  <div class="desc" id="desc"></div>
+  <div class="keys" id="keys">Vaba sõit: <kbd>←</kbd> <kbd>→</kbd> rajavahetus, <kbd>↑</kbd> <kbd>↓</kbd> kiirus, <kbd>Q</kbd> <kbd>E</kbd> suunatuli, <kbd>Tühik</kbd> paus. Parklas hoia <kbd>↓</kbd> tagurdamiseks.</div>
+</section>
+
+<style>
+.tests{max-width:1400px;margin:0 auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:13px}
+td.n{text-align:right;font-family:"Geist Mono",monospace;white-space:nowrap}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--acc);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.prog{font-size:14px;color:var(--mut);margin-left:8px}
+</style>
+<section class="band">
+  <div class="tests">
+    <h2>Katsepink</h2>
+    <p class="mut" style="margin-top:0">Iga katse käivitatakse N korda juhusliku mõõtemüra, sihtmärgi kiiruse (±2 km/h) ja algasukoha (±0,5 m) hajuvusega. Läbitud = katse vastuvõtukriteerium täidetud.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
+      <select id="nRuns" aria-label="Kordusi"><option>20</option><option selected>50</option><option>100</option></select>
+      <button class="pri" id="runAll">Käivita kõik katsed (v1 ja v2)</button><span class="prog" id="prog"></span>
+    </div>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>ID</th><th>Katse</th><th>Nõue</th><th>Oodatav tulemus</th><th>v1 läbitud</th><th>v2 läbitud</th><th>v2 kokkupõrge</th><th>v2 TTC hoiatusel</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<script>
+/*SIMCORE*/
+</script>
+<script>
+{
+const S = window.BSDSIM, P = S.P, $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), tl = $('tl'), tctx = tl.getContext('2d');
+const FREE = [
+  { id: 'FREE1', grp: 'Vaba', name: 'Vaba sõit maanteel (klaviatuur)', T: 9999, free: 'hwy', ego: { vKmh: 90 },
+    targets: [{ x: -30, y: 3.5, vKmh: 105 }, { x: -60, y: -3.5, vKmh: 95 }, { x: 25, y: 3.5, vKmh: 80 }, { x: -90, y: 3.5, vKmh: 120 }, { x: 50, y: -3.5, vKmh: 85, L: 12, W: 2.5, rcs: 50 }],
+    expect: 'Juhi ise: vaata, millal peeglituled süttivad ja millal sekkumine rajavahetuse katkestab.' },
+  { id: 'FREE2', grp: 'Vaba', name: 'Vaba tagurdamine parklas (klaviatuur)', T: 9999, free: 'park', ego: { psiDeg: 90, gear: 'R', vKmh: 0 },
+    obstacles: [{ x: -2.7, y: -1.2, psiDeg: 90, L: 7.0, W: 2.1 }, { x: 2.6, y: 0, psiDeg: 90 }, { x: 5.2, y: 0, psiDeg: 90 }, { x: -5.4, y: 0, psiDeg: 90 }],
+    targets: [{ x: -25, y: S.AISLE_Y, vKmh: 12 }, { x: 30, y: S.AISLE_Y + 1.2, psiDeg: 180, vKmh: 10 }],
+    expect: 'Hoia ↓ tagurdamiseks. Kaubik varjab vasakult tulevat autot — proovi aeglaselt välja hiilida.' }];
+const ALL = S.SCN.concat(FREE);
+$('scn').innerHTML = ALL.map((s, i) => `<option value="${i}">${s.id} · ${s.name}</option>`).join('');
+let sim = null, run = false, acc = 0, last = 0, keys = {}, laneT = 0, hist = [];
+const STATES = ['OFF', 'INIT', 'OOTEL', 'BSD_AKTIIVNE', 'RCTA_AKTIIVNE', 'RIKE'];
+$('states').innerHTML = STATES.map(s => `<span class="st" data-s="${s}">${s.replace('_AKTIIVNE', '')}</span>`).join('');
+
+function opts() {
+  P.fn.version = $('cV2').checked ? 2 : 1;
+  const f = {}; if ($('cBlk').checked) f.blockL = 20; if ($('cCom').checked) f.commR = true;
+  return { seed: (Math.random() * 1e9) | 0, jitter: true, sysEnabled: $('cSys').checked, intervEnabled: $('cInt').checked, rctbEnabled: $('cRctb').checked, faults: f };
+}
+function reset() {
+  const scn = ALL[+$('scn').value];
+  sim = new S.Sim(scn, opts()); laneT = 0; hist = [];
+  if (scn.free) sim.manual = { ax: 0, yT: 0, sig: 0 };
+  $('desc').innerHTML = `<b>${scn.id}</b> — ${scn.expect}` + (scn.req ? ` <span class="mut">(nõue ${scn.req})</span>` : '');
+  $('keys').style.display = scn.free ? '' : 'none';
+  draw(); hmi();
+}
+['scn', 'cV2', 'cBlk', 'cCom'].forEach(id => $(id).addEventListener('change', reset));
+$('cSys').addEventListener('change', () => { if (sim) sim.sysEnabled = $('cSys').checked; });
+$('cInt').addEventListener('change', () => { if (sim) sim.intervEnabled = $('cInt').checked; });
+$('cRctb').addEventListener('change', () => { if (sim) sim.rctbEnabled = $('cRctb').checked; });
+$('play').onclick = () => { run = !run; $('play').textContent = run ? '❚❚ Paus' : '▶ Käivita'; last = performance.now(); if (run) requestAnimationFrame(loop); };
+$('stepB').onclick = () => { run = false; $('play').textContent = '▶ Käivita'; tick(); draw(); hmi(); };
+$('reset').onclick = () => { reset(); };
+addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key) && sim && sim.scn.free) e.preventDefault();
+  keys[e.key.toLowerCase()] = true;
+  if (!sim || !sim.scn.free) return;
+  if (e.key === 'ArrowLeft') laneT = Math.min(laneT + 1, 1); if (e.key === 'ArrowRight') laneT = Math.max(laneT - 1, -1);
+  if (e.key === ' ') $('play').click();
+  if (e.key.toLowerCase() === 'q') sim.manual.sig = sim.manual.sig === 1 ? 0 : 1;
+  if (e.key.toLowerCase() === 'e') sim.manual.sig = sim.manual.sig === -1 ? 0 : -1; });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function tick() {
+  if (!sim) return;
+  const scn = sim.scn;
+  if (!scn.free && sim.t >= scn.T) { run = false; $('play').textContent = '▶ Käivita'; return; }
+  if (scn.free === 'hwy') {
+    sim.manual.yT = laneT * S.LANE;
+    sim.manual.ax = keys['arrowup'] ? 2 : keys['arrowdown'] ? -3 : 0;
+    for (const t of sim.targets) { const rx = t.x - sim.ego.x; if (rx < -140) t.x = sim.ego.x + 110; if (rx > 140) t.x = sim.ego.x - 110; }
+  } else if (scn.free === 'park') {
+    const vT = -1.5; sim.manual.ax = keys['arrowdown'] ? Math.max(-1.5, Math.min(1.5, (vT - sim.ego.v) * 2)) : Math.min(4, -sim.ego.v * 4);
+    for (const t of sim.targets) { if (t.x > 40) t.x = -40; if (t.x < -40) t.x = 40; }
+  }
+  const r = sim.step(); hist.push(r); if (hist.length > 200) hist.shift();
+}
+function loop(now) {
+  if (!run) return;
+  acc += Math.min(0.2, (now - last) / 1000) * +$('spd').value; last = now;
+  while (acc >= P.dt) { tick(); acc -= P.dt; }
+  draw(); hmi(); requestAnimationFrame(loop);
+}
+
+// ---------- joonistamine
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#888'; }
+function fit(c) { const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== w * d || c.height !== h * d) { c.width = w * d; c.height = h * d; } c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); return [w, h]; }
+function draw() {
+  if (!sim) return;
+  const [W, H] = fit(cv), ego = sim.ego, park = ego.psi > 1;
+  const sc = park ? Math.min(W / 30, H / 22) : Math.min(W / 50, H / 26);
+  // maailm -> ekraan: maanteel x paremale (ego vasakul kolmandikul), y üles; parklas ego keskel
+  const ox = park ? W / 2 : W * 0.62, oy = park ? H * 0.35 : H / 2;
+  const cx = park ? 0 : ego.x, cy = park ? 0 : 0;
+  const X = (x, y) => ox + (x - cx) * sc, Y = (x, y) => oy - (y - cy) * sc;
+  ctx.clearRect(0, 0, W, H);
+  // tee
+  if (!park) {
+    ctx.fillStyle = '#2f3237'; ctx.fillRect(0, Y(0, 8.75), W, 14 * sc);
+    ctx.strokeStyle = '#d9dbde'; ctx.lineWidth = 2; ctx.setLineDash([18, 22]); ctx.lineDashOffset = (ego.x * sc) % 40;
+    for (const yl of [-1.75, 1.75, 5.25]) { ctx.beginPath(); ctx.moveTo(0, Y(0, yl)); ctx.lineTo(W, Y(0, yl)); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.lineWidth = 3; for (const yl of [-5.25, 8.75]) { ctx.beginPath(); ctx.moveTo(0, Y(0, yl)); ctx.lineTo(W, Y(0, yl)); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = '#2f3237'; ctx.fillRect(0, Y(0, -2.35), W, 7 * sc);
+    ctx.strokeStyle = '#d9dbde'; ctx.lineWidth = 2;
+    for (let x = -16.9; x < 17; x += 2.6) { ctx.beginPath(); ctx.moveTo(X(x, 0), Y(0, 2.6)); ctx.lineTo(X(x, 0), Y(0, -2.35)); ctx.stroke(); }
+  }
+  // tsoonid ja vaateväljad kehateljestikus
+  const c = Math.cos(ego.psi), s = Math.sin(ego.psi), ex = ego.x, ey = ego.y;
+  const B = (bx, by) => [X(ex + bx * c - by * s, ey + bx * s + by * c), Y(ex + bx * c - by * s, ey + bx * s + by * c)];
+  const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach((p, i) => { const q = B(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } };
+  const F = P.fn, xr = -P.ego.L / 2, w2 = P.ego.W / 2, fn = sim.fn;
+  for (const sd of [1, -1]) {
+    const rr = 26, R = P.radar, a0 = sd * R.boresightDeg * Math.PI / 180, fov = R.fovDeg * Math.PI / 180, m = [R.mountX, sd * R.mountY];
+    const pts = [m]; for (let k = 0; k <= 24; k++) { const a = a0 - fov + 2 * fov * k / 24; pts.push([m[0] + rr * Math.cos(a), m[1] + rr * Math.sin(a)]); }
+    const blocked = (sd > 0 && sim.faults.blockL) || (sd < 0 && sim.faults.commR);
+    poly(pts, blocked ? 'rgba(255,79,0,.10)' : 'rgba(120,180,255,.10)', null);
+    if (fn.state === 'BSD_AKTIIVNE' || !park) {
+      const lv = sd > 0 ? fn.warn.L : fn.warn.R;
+      poly([[xr - F.zoneBehind, sd * (w2 + F.zoneLatMin)], [F.zoneFrontX, sd * (w2 + F.zoneLatMin)], [F.zoneFrontX, sd * (w2 + F.zoneLatMax)], [xr - F.zoneBehind, sd * (w2 + F.zoneLatMax)]],
+        lv >= 2 ? 'rgba(255,79,0,.45)' : lv ? 'rgba(255,179,0,.38)' : 'rgba(255,255,255,.06)', 'rgba(255,255,255,.35)');
+    }
+    if (park) { const lv = sd > 0 ? fn.rcta.L : fn.rcta.R;
+      poly([[xr - 0.3, sd * (w2 + 0.5)], [xr - F.rctaBehind, sd * (w2 + 0.5)], [xr - F.rctaBehind, sd * 25], [xr - 0.3, sd * 25]], lv ? 'rgba(255,79,0,.25)' : 'rgba(255,255,255,.04)', 'rgba(255,255,255,.25)'); }
+  }
+  // sõidukid
+  const car = (x, y, psi, L, Wd, col, lbl) => { const p = S.boxCorners(x, y, psi, L, Wd); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(X(...q), Y(...q)) : ctx.moveTo(X(...q), Y(...q))); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke();
+    if (lbl) { ctx.fillStyle = '#fff'; ctx.font = '500 12px Geist, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lbl, X(x, y), Y(x, y) - (Wd / 2) * sc - 6); } };
+  for (const o of sim.obstacles) car(o.x, o.y, o.psi, o.L, o.W, '#6c7079', null);
+  for (const t of sim.targets) car(t.x, t.y, t.psi, t.L, t.W, t.kind === 'jalakäija' ? '#47b8ff' : t.kind === 'mootorratas' ? '#c89bff' : '#9fb7cf', t.kind !== 'auto' ? t.kind : null);
+  car(ego.x, ego.y, park ? ego.psi : Math.atan2(ego.vy, Math.max(ego.v, 1)), P.ego.L, P.ego.W, sim.collision ? '#ff4f00' : '#f4f4f5', null);
+  const nose = B(P.ego.L / 2 - 0.4, 0); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(nose[0], nose[1], 3, 0, 7); ctx.fill();
+  // tuvastused ja jäljed
+  if ($('cDet').checked && sim.last) {
+    for (const d of sim.last.dets) { const q = B(d.x, d.y); ctx.fillStyle = d.truth ? '#ffd84d' : '#ff6b6b'; ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, 7); ctx.fill(); }
+    for (const t of sim.last.tracks) { const q = B(t.x, t.y), v = B(t.x + t.vx * 0.6, t.y + t.vy * 0.6); ctx.strokeStyle = '#7CFFB2'; ctx.lineWidth = 2; ctx.strokeRect(q[0] - 5, q[1] - 5, 10, 10); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(v[0], v[1]); ctx.stroke(); }
+    ctx.lineWidth = 1;
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '13px Geist Mono, monospace'; ctx.textAlign = 'left';
+  ctx.fillText(`t = ${sim.t.toFixed(2)} s`, 12, 20);
+  if (sim.collision) { ctx.fillStyle = '#ff4f00'; ctx.font = '600 16px Geist, sans-serif'; ctx.fillText('KOKKUPÕRGE', 12, 42); }
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '12px Geist, sans-serif';
+  ctx.fillText('● tuvastus  ● valetuvastus  □ jälg + kiirusvektor', 12, H - 12);
+}
+function hmi() {
+  if (!sim) return;
+  const fn = sim.fn, ego = sim.ego;
+  for (const sd of ['L', 'R']) { const lv = fn.warn[sd]; $('led' + sd).className = 'led' + (lv ? ' l' + lv : ''); $('led' + sd).textContent = lv === 3 ? '!' : '';
+    $('rcta' + sd).textContent = fn.rcta[sd] ? '◄ RISTUV LIIKLUS' : ' '; $('rcta' + sd).style.color = fn.rcta[sd] ? 'var(--acc)' : ''; }
+  document.querySelectorAll('.st').forEach(e => e.className = 'st' + (e.dataset.s === fn.state ? ' on' + (fn.state === 'RIKE' ? ' f' : '') : ''));
+  const r = hist[hist.length - 1] || {};
+  const rows = [['Kiirus', (Math.abs(ego.v) * 3.6).toFixed(0) + ' km/h'], ['Käik', ego.gear], ['Suunatuli', ego.signal > 0 ? 'vasak' : ego.signal < 0 ? 'parem' : '—'],
+    ['TTC', isFinite(r.ttc) ? r.ttc.toFixed(2) + ' s' : '—'], ['Jälgi', r.nTr ?? 0], ['Sekkumine', fn.interv ? 'ROOL' : fn.rctb ? 'PIDUR' : '—'], ['Min vahe', isFinite(sim.minDist) ? sim.minDist.toFixed(2) + ' m' : '—']];
+  $('kv').innerHTML = rows.map(([a, b]) => `<span class="mut">${a}</span><b>${b}</b>`).join('');
+  const m = $('msg'); m.textContent = fn.msg || (fn.state === 'OFF' ? 'Süsteem on juhi poolt välja lülitatud' : 'Teated juhile'); m.className = 'msg' + (fn.msg ? ' err' : '');
+  // ajajoon
+  const [w, h] = fit(tl); tctx.clearRect(0, 0, w, h);
+  tctx.strokeStyle = css('--line'); tctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+  const n = 200, X = i => i / (n - 1) * w, Y = v => h - 6 - Math.min(v, 5) / 5 * (h - 20);
+  hist.forEach((q, i) => { const lv = Math.max(q.wL, q.wR, q.rL ? 2 : 0, q.rR ? 2 : 0); if (lv) { tctx.fillStyle = lv >= 2 ? 'rgba(255,79,0,.35)' : 'rgba(255,179,0,.35)'; tctx.fillRect(X(i), 0, w / n + 1, h); } });
+  tctx.beginPath(); tctx.strokeStyle = css('--ink'); tctx.lineWidth = 1.5; let st = false;
+  hist.forEach((q, i) => { if (isFinite(q.ttc)) { st ? tctx.lineTo(X(i), Y(q.ttc)) : tctx.moveTo(X(i), Y(q.ttc)); st = true; } else st = false; }); tctx.stroke();
+  tctx.fillStyle = css('--mut'); tctx.font = '12px Geist, sans-serif'; tctx.fillText('TTC 0–5 s · hoiatused taustal · viimased 10 s', 6, 14);
+}
+new ResizeObserver(() => { draw(); hmi(); }).observe($('view'));
+
+// ---------- katsepink
+$('runAll').onclick = async () => {
+  const N = +$('nRuns').value, tb = document.querySelector('#tbl tbody'); tb.innerHTML = ''; const keep = P.fn.version;
+  for (const scn of S.SCN) {
+    $('prog').textContent = `${scn.id} …`; await new Promise(r => setTimeout(r, 0));
+    const res = {};
+    for (const v of [1, 2]) { P.fn.version = v; const rs = []; for (let k = 0; k < N; k++) rs.push(S.runScenario(scn, { seed: 1000 + k * 7919, jitter: true })); res[v] = rs; }
+    const rate = rs => scn.ref ? null : rs.filter(r => r.pass).length / rs.length;
+    const cell = p => p === null ? '<td class="n mut">võrdlus</td>' : `<td class="n"><span class="${p >= 0.95 ? 'pass' : 'fail'}">${(100 * p).toFixed(0)} %</span><div class="bar"><i style="width:${100 * p}%"></i></div></td>`;
+    const coll = res[2].filter(r => r.collision).length / N, tt = res[2].map(r => r.ttcAtWarn).filter(x => x !== null && isFinite(x) && x > 0);
+    tb.insertAdjacentHTML('beforeend', `<tr><td class="mono">${scn.id}</td><td>${scn.name}</td><td class="mono">${scn.req}</td><td>${scn.expect}</td>${cell(rate(res[1]))}${cell(rate(res[2]))}<td class="n">${(100 * coll).toFixed(0)} %</td><td class="n">${tt.length ? (tt.reduce((a, b) => a + b, 0) / tt.length).toFixed(2) + ' s' : '—'}</td></tr>`);
+  }
+  P.fn.version = keep; $('prog').textContent = `Valmis · ${N} kordust katse kohta`;
+};
+reset();
+}
+</script>
+</body>
+</html>
