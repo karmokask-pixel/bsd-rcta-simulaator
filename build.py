@@ -5,5 +5,6 @@ fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
 s = open('sim/page.html', encoding='utf-8').read().replace(fonts, '')
 s = s.replace('font:16px/1.5 Geist,system-ui,sans-serif', 'font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif')
 s = s.replace('/*SIMCORE*/', open('sim/sim-core.js', encoding='utf-8').read())
+s = s.replace('/*SPRITES*/', open('sim/sprites.js', encoding='utf-8').read())
 open('index.html', 'w', encoding='utf-8').write(s)
 print('index.html uuendatud')

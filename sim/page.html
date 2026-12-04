@@ -118,6 +118,9 @@ td.n{text-align:right;font-family:"Geist Mono",monospace;white-space:nowrap}
 /*SIMCORE*/
 </script>
 <script>
+/*SPRITES*/
+</script>
+<script>
 {
 const S = window.BSDSIM, P = S.P, $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), tl = $('tl'), tctx = tl.getContext('2d');
@@ -132,6 +135,7 @@ const FREE = [
 const ALL = S.SCN.concat(FREE);
 $('scn').innerHTML = ALL.map((s, i) => `<option value="${i}">${s.id} · ${s.name}</option>`).join('');
 let sim = null, run = false, acc = 0, last = 0, keys = {}, laneT = 0, hist = [];
+const SPR = {}; for (const k in SPR_SRC) { const im = new Image(); im.onload = () => { if (typeof draw === 'function') draw(); }; im.src = SPR_SRC[k].src; SPR[k] = Object.assign({ img: im }, SPR_SRC[k]); }
 const STATES = ['OFF', 'INIT', 'OOTEL', 'BSD_AKTIIVNE', 'RCTA_AKTIIVNE', 'RIKE'];
 $('states').innerHTML = STATES.map(s => `<span class="st" data-s="${s}">${s.replace('_AKTIIVNE', '')}</span>`).join('');
 
@@ -265,6 +269,20 @@ function draw() {
   const place = (x, y, psi, fn_) => { ctx.save(); ctx.translate(X(x, y), Y(x, y)); ctx.scale(sc, -sc); ctx.rotate(psi); fn_(); ctx.restore(); };
   function drawCar(L, Wd, col, o) {
     const hl = L / 2, hw = Wd / 2;
+    const sp = o.sprite && SPR[o.sprite];
+    if (sp && sp.img.complete && sp.img.naturalWidth) {
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-hl + 0.12, -hw - 0.12, L, Wd, 0.45); ctx.fill();   // vari
+      ctx.save();
+      if (o.filt) ctx.filter = o.filt;
+      if (sp.front === 'up') {            // pildil esiots üleval: pildi y -> -x, pildi x -> -y
+        const iw = L * sp.w / sp.h; ctx.transform(0, -1, -1, 0, 0, 0); ctx.drawImage(sp.img, -iw / 2, -hl, iw, L);
+      } else {                            // pildil esiots vasakul: pildi x -> -x
+        const ih = L * sp.h / sp.w; ctx.scale(-1, 1); ctx.drawImage(sp.img, -hl, -ih / 2, L, ih);
+      }
+      ctx.restore();
+      lights(L, Wd, col, o, hl, hw);
+      return;
+    }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-hl + 0.12, -hw - 0.12, L, Wd, 0.45); ctx.fill();               // vari
     ctx.fillStyle = '#111'; for (const wx of [hl - 0.95, -hl + 0.9]) for (const wy of [hw - 0.12, -hw - 0.1]) { rr(wx - 0.34, wy - 0.02, 0.68, 0.24, 0.06); ctx.fill(); }  // rattad
     const g = ctx.createLinearGradient(0, -hw, 0, hw); g.addColorStop(0, shade(col, 0.78)); g.addColorStop(0.5, shade(col, 1.12)); g.addColorStop(1, shade(col, 0.78));
@@ -278,14 +296,17 @@ function draw() {
     ctx.fillStyle = shade(col, 0.95); rr(rwF + 0.05, -hw + 0.2, wsB - rwF - 0.1, Wd - 0.4, 0.2); ctx.fill();   // katus
     ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(rwF + 0.25, -0.25, wsB - rwF - 0.5, 0.18, 0.08); ctx.fill();    // läige
     ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 0.03; ctx.beginPath(); ctx.moveTo(hl - 0.15, -0.35); ctx.lineTo(wsF + 0.1, -0.45); ctx.moveTo(hl - 0.15, 0.35); ctx.lineTo(wsF + 0.1, 0.45); ctx.stroke();
-    // peeglid (ego: hoiatus-LED)
+    lights(L, Wd, col, o, hl, hw);
+  }
+  function lights(L, Wd, col, o, hl, hw) {
+    const wsF = hl - (o.sprite ? 1.45 : 1.25), blink2 = blink;
     for (const sd of [1, -1]) { const lit = o.mir && o.mir[sd > 0 ? 'L' : 'R'];
-      ctx.fillStyle = shade(col, 0.7); rr(wsF - 0.18, sd > 0 ? hw - 0.02 : -hw - 0.2, 0.22, 0.22, 0.05); ctx.fill();
+      if (!o.sprite) { ctx.fillStyle = shade(col, 0.7); rr(wsF - 0.18, sd > 0 ? hw - 0.02 : -hw - 0.2, 0.22, 0.22, 0.05); ctx.fill(); }
       if (lit) { ctx.fillStyle = lit >= 2 && !blink ? '#7a2a00' : '#ffb300'; ctx.beginPath(); ctx.arc(wsF - 0.07, sd > 0 ? hw + 0.1 : -hw - 0.1, 0.09, 0, 7); ctx.fill(); } }
     // esituled
-    ctx.fillStyle = '#f4f1d0'; rr(hl - 0.14, hw - 0.5, 0.12, 0.34, 0.04); ctx.fill(); rr(hl - 0.14, -hw + 0.16, 0.12, 0.34, 0.04); ctx.fill();
+    if (!o.sprite) { ctx.fillStyle = '#f4f1d0'; rr(hl - 0.14, hw - 0.5, 0.12, 0.34, 0.04); ctx.fill(); rr(hl - 0.14, -hw + 0.16, 0.12, 0.34, 0.04); ctx.fill(); }
     // tagatuled: pidur / tagurdus
-    ctx.fillStyle = o.brake ? '#ff2a2a' : '#8a1414'; rr(-hl + 0.02, hw - 0.48, 0.12, 0.32, 0.04); ctx.fill(); rr(-hl + 0.02, -hw + 0.16, 0.12, 0.32, 0.04); ctx.fill();
+    if (!o.sprite || o.brake) { ctx.fillStyle = o.brake ? '#ff2a2a' : '#8a1414'; rr(-hl + 0.02, hw - 0.48, 0.12, 0.32, 0.04); ctx.fill(); rr(-hl + 0.02, -hw + 0.16, 0.12, 0.32, 0.04); ctx.fill(); }
     if (o.brake) { ctx.fillStyle = 'rgba(255,40,40,.35)'; ctx.beginPath(); ctx.arc(-hl, hw - 0.32, 0.45, 0, 7); ctx.arc(-hl, -hw + 0.32, 0.45, 0, 7); ctx.fill(); }
     if (o.rev) { ctx.fillStyle = '#ffffff'; rr(-hl + 0.02, -0.2, 0.1, 0.4, 0.03); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(-hl, -0.4); ctx.lineTo(-hl - 3, -1.4); ctx.lineTo(-hl - 3, 1.4); ctx.lineTo(-hl, 0.4); ctx.fill(); }
     // suunatuled
@@ -329,21 +350,22 @@ function draw() {
     ctx.fillStyle = '#2f7fd1'; ctx.beginPath(); ctx.ellipse(0, 0, 0.16, 0.3, 0, 0, 7); ctx.fill();   // õlad
     ctx.fillStyle = '#5a3c2a'; ctx.beginPath(); ctx.arc(0.02, 0, 0.11, 0, 7); ctx.fill();               // pea
   }
+  const FILT = ['none', 'hue-rotate(190deg) saturate(.9)', 'hue-rotate(-48deg) saturate(1.4) brightness(.9)', 'grayscale(1) brightness(1.15)', 'hue-rotate(115deg) brightness(.75)', 'grayscale(1) brightness(.55)'];
   const PAL = ['#2f5d8a', '#9aa3ad', '#a3262a', '#e9e9e6', '#1f2326', '#3f6b4b', '#c58b2b', '#5b4b8a'];
-  sim.obstacles.forEach((o, i) => place(o.x, o.y, o.psi, () => o.L > 6 ? drawVan(o.L, o.W, '#e7e7e2') : drawCar(o.L, o.W, PAL[(i * 3 + 1) % PAL.length], {})));
+  sim.obstacles.forEach((o, i) => place(o.x, o.y, o.psi, () => o.L > 6 ? drawVan(o.L, o.W, '#e7e7e2') : drawCar(o.L, o.W, PAL[(i * 3 + 1) % PAL.length], { sprite: i % 2 ? 'photo' : 'bp', filt: i % 2 ? 'none' : FILT[(i + 2) % FILT.length] })));
   for (const t of sim.targets) {
     const br = t._pv !== undefined && t.v < t._pv - 0.01; t._pv = t.v;
     place(t.x, t.y, t.psi, () => {
       if (t.kind === 'jalakäija') drawPed(tnow * 6);
       else if (t.kind === 'mootorratas') drawMoto(t.L, '#c0392b');
       else if (t.L > 8) drawTruck(t.L, t.W, '#2b5f8c', { brake: br });
-      else drawCar(t.L, t.W, PAL[(t.id * 5) % PAL.length], { brake: br });
+      else drawCar(t.L, t.W, PAL[(t.id * 5) % PAL.length], { brake: br, sprite: 'bp', filt: FILT[(t.id - 1) % FILT.length] });
     });
     if (t.kind !== 'auto') { ctx.fillStyle = '#fff'; ctx.font = '500 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.kind, X(t.x, t.y), Y(t.x, t.y) - (Math.max(t.W, 0.8) / 2) * sc - 8); }
   }
   const epsi = park ? ego.psi : Math.atan2(ego.vy, Math.max(ego.v, 1));
   place(ego.x, ego.y, epsi, () => drawCar(P.ego.L, P.ego.W, sim.collision ? '#ff4f00' : '#f2f2ef',
-    { ego: true, mir: fn.warn, sig: ego.signal, brake: (ego.gear === 'D' && ego.ax < -0.3) || (ego.gear === 'R' && ego.ax > 0.3) || !!fn.rctb, rev: ego.gear === 'R' && ego.v < -0.05 }));
+    { ego: true, sprite: 'photo', filt: sim.collision ? 'sepia(1) saturate(4) hue-rotate(-30deg)' : 'none', mir: fn.warn, sig: ego.signal, brake: (ego.gear === 'D' && ego.ax < -0.3) || (ego.gear === 'R' && ego.ax > 0.3) || !!fn.rctb, rev: ego.gear === 'R' && ego.v < -0.05 }));
   if (fn.interv || fn.rctb) { const q = B(0, 0); ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(q[0], q[1], 3.2 * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
     ctx.fillStyle = '#ff4f00'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(fn.interv ? 'SEKKUMINE: ROOL' : 'RCTB: PIDUR', q[0], q[1] - 3.2 * sc - 8); }
   // tuvastused ja jäljed
